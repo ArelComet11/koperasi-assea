@@ -12,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -37,6 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->spa()
             ->spaUrlExceptions(fn (): array => [url('/dokumen/*'), url('/cetak/*'), url('/laporan/*'), url('/template/*')])
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.components.loading-login'))
             ->colors([
                 'primary' => Color::hex('#078B4B'),
                 'success' => Color::hex('#078B4B'),

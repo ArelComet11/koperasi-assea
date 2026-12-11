@@ -12,6 +12,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -36,6 +37,7 @@ class AnggotaPanelProvider extends PanelProvider
             ->spa()
             ->spaUrlExceptions(fn (): array => [url('/dokumen/*'), url('/cetak/*'), url('/laporan/*')])
             ->sidebarCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.components.loading-login'))
             ->colors([
                 'primary' => Color::hex('#078B4B'),
                 'success' => Color::hex('#078B4B'),
@@ -43,7 +45,7 @@ class AnggotaPanelProvider extends PanelProvider
                 'danger' => Color::hex('#D71920'),
                 'info' => Color::hex('#0B6FA4'),
             ])
-            
+
             ->discoverResources(in: app_path('Filament/Anggota/Resources'), for: 'App\\Filament\\Anggota\\Resources')
             ->discoverPages(in: app_path('Filament/Anggota/Pages'), for: 'App\\Filament\\Anggota\\Pages')
             ->discoverWidgets(in: app_path('Filament/Anggota/Widgets'), for: 'App\\Filament\\Anggota\\Widgets')

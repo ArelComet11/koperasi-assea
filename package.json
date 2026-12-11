@@ -21,6 +21,7 @@
         "@mediapipe/tasks-vision": "^1.2.3",
         "alpinejs": "^3.14.0",
         "gsap": "^3.12.0",
+        "lottie-web": "^5.13.0",
         "lucide": "^1.0.0"
     }
 }
