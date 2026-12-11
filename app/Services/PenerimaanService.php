@@ -15,9 +15,7 @@ use Illuminate\Support\Facades\DB;
 
 class PenerimaanService
 {
-    public function __construct(private StokService $stok, private PasokanService $pasokan, private NomorService $nomor)
-    {
-    }
+    public function __construct(private StokService $stok, private PasokanService $pasokan, private NomorService $nomor) {}
 
     public function catat(array $data, User $user): PenerimaanBbm
     {
@@ -32,22 +30,14 @@ class PenerimaanService
         }
 
         $tanggal = Carbon::parse($data['tanggal_penerimaan'] ?? today())->startOfDay();
-        $override = (bool) ($data['override_pasokan'] ?? false);
         $harga = isset($data['harga_per_liter']) && $data['harga_per_liter'] !== '' ? Dec::n($data['harga_per_liter']) : null;
 
-        return DB::transaction(function () use ($data, $user, $liter, $tanggal, $override, $harga) {
+        return DB::transaction(function () use ($data, $user, $liter, $tanggal, $harga) {
             $pas = $this->pasokan->baris($tanggal);
-            $melebihi = Dec::gt(Dec::add($pas->total_diterima, $liter), $pas->batas_liter);
 
-            if ($melebihi) {
-                if (! $override) {
-                    throw new BisnisException('Penerimaan melebihi batas pasokan bulanan ' . Format::liter($pas->batas_liter)
-                        . ' (sisa ' . Format::liter(Dec::max0($this->pasokan->sisaPenerimaan($pas))) . ').');
-                }
-                Otorisasi::pastikan($user, 'pasokan.override');
-                if (mb_strlen(trim((string) ($data['alasan_override'] ?? ''))) < 5) {
-                    throw new BisnisException('Alasan override batas pasokan wajib diisi.');
-                }
+            if (Dec::gt(Dec::add($pas->total_diterima, $liter), $pas->batas_liter)) {
+                throw new BisnisException('Penerimaan melebihi batas pasokan bulanan '.Format::liter($pas->batas_liter)
+                    .' (sisa '.Format::liter(Dec::max0($this->pasokan->sisaPenerimaan($pas))).').');
             }
 
             $p = PenerimaanBbm::create([
@@ -60,23 +50,17 @@ class PenerimaanService
                 'total_nilai' => $harga !== null ? Dec::mul($liter, $harga) : null,
                 'nomor_dokumen' => $data['nomor_dokumen'] ?? null,
                 'status' => StatusPenerimaan::Terkonfirmasi->value,
-                'override_pasokan' => $melebihi && $override,
-                'alasan_override' => $melebihi && $override ? trim($data['alasan_override']) : null,
-                'override_oleh' => $melebihi && $override ? $user->id : null,
                 'dicatat_oleh' => $user->id,
                 'keterangan' => $data['keterangan'] ?? null,
             ]);
 
-            $this->pasokan->tambahPenerimaan($pas, $liter, $melebihi && $override);
+            $this->pasokan->tambahPenerimaan($pas, $liter);
             $waktuMutasi = $tanggal->isSameDay(today()) ? now() : $tanggal->copy()->setTimeFrom(now());
-            $this->stok->catat(JenisMutasi::Penerimaan, $liter, $p, 'Penerimaan ' . $p->nomor_penerimaan, $user, $waktuMutasi);
+            $this->stok->catat(JenisMutasi::Penerimaan, $liter, $p, 'Penerimaan '.$p->nomor_penerimaan, $user, $waktuMutasi);
 
             AuditService::catat('penerimaan.dicatat', $p, null, [
-                'liter' => $liter, 'pemasok' => $p->nama_pemasok, 'override' => $p->override_pasokan,
+                'liter' => $liter, 'pemasok' => $p->nama_pemasok,
             ], $p->nomor_penerimaan, $user);
-            if ($p->override_pasokan) {
-                AuditService::catat('pasokan.override', $p, null, ['alasan' => $p->alasan_override], $p->nomor_penerimaan, $user);
-            }
 
             return $p;
         });
@@ -99,10 +83,10 @@ class PenerimaanService
             $pas = $this->pasokan->baris($p->periode);
             $this->stok->saldo();
             if (Dec::gt($p->liter, $this->stok->tersedia())) {
-                throw new BisnisException('Penerimaan tidak dapat dibatalkan karena sebagian BBM sudah disalurkan (stok fisik ' . Format::liter($this->stok->tersedia()) . ').');
+                throw new BisnisException('Penerimaan tidak dapat dibatalkan karena sebagian BBM sudah disalurkan (stok fisik '.Format::liter($this->stok->tersedia()).').');
             }
 
-            $this->stok->catat(JenisMutasi::PembatalanPenerimaan, Dec::sub('0', $p->liter), $p, 'Pembatalan ' . $p->nomor_penerimaan, $user);
+            $this->stok->catat(JenisMutasi::PembatalanPenerimaan, Dec::sub('0', $p->liter), $p, 'Pembatalan '.$p->nomor_penerimaan, $user);
             $this->pasokan->kurangiPenerimaan($pas, $p->liter);
 
             $p->forceFill([

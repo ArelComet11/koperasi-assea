@@ -12,14 +12,12 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Batas pasokan bulanan (default 160.000 L). Dua aturan:
- *  (a) total penerimaan sebulan <= batas (kecuali override tercatat);
+ *  (a) total penerimaan sebulan <= batas (penerimaan yang melampauinya selalu ditolak);
  *  (b) alokasi aktif + penyaluran sebulan <= batas.
  */
 class PasokanService
 {
-    public function __construct(private PengaturanService $pengaturan)
-    {
-    }
+    public function __construct(private PengaturanService $pengaturan) {}
 
     public function periode(?CarbonInterface $tanggal = null): Carbon
     {
@@ -53,11 +51,11 @@ class PasokanService
         return Dec::sub($row->batas_liter, $row->total_diterima);
     }
 
-    public function tambahPenerimaan(KuotaPasokanBulanan $row, string $liter, bool $override): void
+    public function tambahPenerimaan(KuotaPasokanBulanan $row, string $liter): void
     {
         $baru = Dec::add($row->total_diterima, $liter);
-        if (! $override && Dec::gt($baru, $row->batas_liter)) {
-            throw new BisnisException('Penerimaan melebihi batas pasokan bulanan (sisa ' . Format::liter(Dec::max0($this->sisaPenerimaan($row))) . ').');
+        if (Dec::gt($baru, $row->batas_liter)) {
+            throw new BisnisException('Penerimaan melebihi batas pasokan bulanan (sisa '.Format::liter(Dec::max0($this->sisaPenerimaan($row))).').');
         }
         $row->forceFill(['total_diterima' => $baru])->save();
     }
@@ -70,7 +68,7 @@ class PasokanService
     public function alokasi(KuotaPasokanBulanan $row, string $liter): void
     {
         if (Dec::gt($liter, $this->sisaAlokasi($row))) {
-            throw new BisnisException('Batas pasokan bulanan tidak mencukupi untuk pengajuan ini (sisa ' . Format::liter(Dec::max0($this->sisaAlokasi($row))) . ').');
+            throw new BisnisException('Batas pasokan bulanan tidak mencukupi untuk pengajuan ini (sisa '.Format::liter(Dec::max0($this->sisaAlokasi($row))).').');
         }
         $row->forceFill(['total_dialokasikan' => Dec::add($row->total_dialokasikan, $liter)])->save();
     }

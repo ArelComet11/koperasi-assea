@@ -17,7 +17,7 @@ class RolePermissionSeeder extends Seeder
             'anggota.view', 'anggota.create', 'anggota.update', 'anggota.nonaktif', 'anggota.reset_password',
             'kapal.view', 'kapal.manage', 'surat.view', 'surat.manage',
             'pengajuan.view', 'pengajuan.create', 'pengajuan.approve', 'pengajuan.reject', 'pengajuan.cancel',
-            'penerimaan.view', 'penerimaan.manage', 'pasokan.override',
+            'penerimaan.view', 'penerimaan.manage',
             'stok.view', 'stok.saldo_awal', 'jadwal.manage', 'penyaluran.manage',
             'tagihan.view', 'pembayaran.create', 'pembayaran.cancel', 'transaksi.view', 'harga.update',
             'laporan.semua', 'laporan.keuangan',

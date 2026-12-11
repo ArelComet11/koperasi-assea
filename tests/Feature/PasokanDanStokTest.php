@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\JenisMutasi;
 use App\Exceptions\BisnisException;
 use App\Models\MutasiStok;
+use App\Models\PenerimaanBbm;
 use App\Services\PasokanService;
-use App\Services\PengaturanService;
 use App\Services\PenerimaanService;
+use App\Services\PengajuanService;
+use App\Services\PengaturanService;
+use App\Services\PenyaluranService;
 use App\Services\StokService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -34,34 +38,18 @@ class PasokanDanStokTest extends TestCase
         $this->assertSame('16000.00', app(PasokanService::class)->ringkasan()['diterima']);
     }
 
-    public function test_penerimaan_melebihi_batas_160000_ditolak_tanpa_override(): void
+    public function test_penerimaan_melebihi_batas_160000_selalu_ditolak(): void
     {
         $this->terima(150000);
 
-        $this->expectException(BisnisException::class);
-        $this->terima(11000); // total 161.000 > 160.000
-    }
+        try {
+            $this->terima(11000); // total 161.000 > 160.000
+            $this->fail('Penerimaan yang melebihi batas pasokan bulanan harus ditolak.');
+        } catch (BisnisException) {
+        }
 
-    public function test_override_batas_pasokan_tercatat(): void
-    {
-        $this->terima(150000);
-        $p = $this->terima(11000, null, true, 'Pasokan tambahan darurat disetujui pengurus');
-
-        $this->assertTrue($p->override_pasokan);
-        $this->assertDatabaseHas('aktivitas_admin', ['jenis' => 'pasokan.override']);
-    }
-
-    public function test_finance_tidak_dapat_override(): void
-    {
-        $this->terima(160000);
-        $fin = $this->finance();
-        $this->actingAs($fin);
-
-        $this->expectException(BisnisException::class);
-        app(PenerimaanService::class)->catat([
-            'tanggal_penerimaan' => today()->toDateString(), 'nama_pemasok' => 'X', 'liter' => 10,
-            'override_pasokan' => true, 'alasan_override' => 'Mencoba melewati batas',
-        ], $fin);
+        $this->assertSame(1, PenerimaanBbm::query()->count());
+        $this->assertSame('150000.00', app(PasokanService::class)->ringkasan()['diterima']);
     }
 
     public function test_batas_pasokan_dapat_diubah_lewat_pengaturan(): void
@@ -87,7 +75,7 @@ class PasokanDanStokTest extends TestCase
         $this->isiStok(100);
 
         $this->expectException(BisnisException::class);
-        DB::transaction(fn () => app(StokService::class)->catat(\App\Enums\JenisMutasi::Koreksi, '-200', null, 'uji', $this->admin()));
+        DB::transaction(fn () => app(StokService::class)->catat(JenisMutasi::Koreksi, '-200', null, 'uji', $this->admin()));
     }
 
     public function test_batal_penerimaan_ditolak_bila_stok_sudah_disalurkan(): void
@@ -95,13 +83,13 @@ class PasokanDanStokTest extends TestCase
         $p = $this->terima(1000);
         [$a, $k, $s, $u] = $this->buatAnggota();
         $this->actingAs($u);
-        $pj = app(\App\Services\PengajuanService::class)->ajukan($a, [
+        $pj = app(PengajuanService::class)->ajukan($a, [
             'kapal_id' => $k->id, 'surat_rekomendasi_id' => $s->id, 'liter_diminta' => 900, 'tanggal_rencana' => today()->toDateString(),
         ]);
         $admin = $this->admin();
         $this->actingAs($admin);
-        app(\App\Services\PengajuanService::class)->setujui($pj, $admin);
-        app(\App\Services\PenyaluranService::class)->catat($pj, 900, $admin);
+        app(PengajuanService::class)->setujui($pj, $admin);
+        app(PenyaluranService::class)->catat($pj, 900, $admin);
 
         $this->expectException(BisnisException::class);
         app(PenerimaanService::class)->batalkan($p, $admin, 'Salah input'); // stok fisik tinggal 100

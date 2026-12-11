@@ -25,7 +25,7 @@ trait MembuatData
 
     protected function buatStaf(string $role, string $username): User
     {
-        $u = new User();
+        $u = new User;
         $u->forceFill(['username' => $username, 'name' => ucfirst($username), 'password' => 'password123', 'is_active' => true])->save();
         $u->assignRole($role);
 
@@ -69,14 +69,13 @@ trait MembuatData
         });
     }
 
-    protected function terima(float|int $liter, ?string $tanggal = null, bool $override = false, ?string $alasan = null)
+    protected function terima(float|int $liter, ?string $tanggal = null)
     {
         $admin = $this->admin();
         $this->actingAs($admin);
 
         return app(PenerimaanService::class)->catat([
             'tanggal_penerimaan' => $tanggal ?? today()->toDateString(), 'nama_pemasok' => 'Pemasok Uji', 'liter' => $liter,
-            'override_pasokan' => $override, 'alasan_override' => $alasan,
         ], $admin);
     }
 }

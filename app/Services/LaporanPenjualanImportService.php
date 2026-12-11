@@ -16,7 +16,6 @@ use App\Exceptions\BisnisException;
 use App\Models\Anggota;
 use App\Models\Kapal;
 use App\Models\PenerimaanBbm;
-use App\Models\PengajuanPembelian;
 use App\Models\PenyaluranBbm;
 use App\Models\StokBbm;
 use App\Models\SuratRekomendasi;
@@ -78,8 +77,7 @@ class LaporanPenjualanImportService
     public function __construct(
         private HargaService $harga,
         private PengaturanService $pengaturan,
-    ) {
-    }
+    ) {}
 
     /**
      * Mengimpor data Laporan Penjualan (format Lampiran 6 .xlsx / .xls / .csv) secara massal.
@@ -150,7 +148,7 @@ class LaporanPenjualanImportService
             $kapalByAnggota = [];
             foreach (Kapal::withTrashed()->get(['id', 'anggota_id', 'nama_kapal', 'ukuran_gt', 'daya_pk']) as $k) {
                 $nk = self::normNama($k->nama_kapal);
-                $kapalByKey[$k->anggota_id . '|' . $nk] = (int) $k->id;
+                $kapalByKey[$k->anggota_id.'|'.$nk] = (int) $k->id;
                 $kapalGt[(int) $k->id] = $k->ukuran_gt;
                 $kapalPk[(int) $k->id] = $k->daya_pk;
                 $kapalByAnggota[(int) $k->anggota_id][] = (int) $k->id;
@@ -166,11 +164,11 @@ class LaporanPenjualanImportService
                 $baseUpper = self::baseNomorSurat($s->nomor_surat);
                 $kuotaNorm = Dec::n($s->kuota_bulanan_liter);
                 $suratNomorTerpakai[$rawUpper] = true;
-                $suratByKapalBase[$s->kapal_id . '|' . $baseUpper][] = [
+                $suratByKapalBase[$s->kapal_id.'|'.$baseUpper][] = [
                     'id' => (int) $s->id,
                     'kuota' => $kuotaNorm,
                 ];
-                $suratByAnggotaBase[$s->anggota_id . '|' . $baseUpper][] = [
+                $suratByAnggotaBase[$s->anggota_id.'|'.$baseUpper][] = [
                     'id' => (int) $s->id,
                     'kapal_id' => (int) $s->kapal_id,
                 ];
@@ -191,15 +189,15 @@ class LaporanPenjualanImportService
             // Multiset transaksi yang sudah ada (tanggal|surat_id|liter) agar import ulang 100% idempoten
             $existingSalesCount = [];
             if ($lewatiDuplikat && $penjualanList !== []) {
-                $minDate = $penjualanList[0]['tanggal'] . ' 00:00:00';
-                $maxDate = end($penjualanList)['tanggal'] . ' 23:59:59';
+                $minDate = $penjualanList[0]['tanggal'].' 00:00:00';
+                $maxDate = end($penjualanList)['tanggal'].' 23:59:59';
                 $rowsAda = DB::table('penyaluran_bbm as slr')
                     ->join('pengajuan_pembelian as pgj', 'pgj.id', '=', 'slr.pengajuan_id')
                     ->whereBetween('slr.tanggal_penyaluran', [$minDate, $maxDate])
                     ->get(['slr.tanggal_penyaluran', 'pgj.surat_rekomendasi_id', 'slr.liter_aktual']);
 
                 foreach ($rowsAda as $ra) {
-                    $fp = Carbon::parse($ra->tanggal_penyaluran)->toDateString() . '|' . (int) $ra->surat_rekomendasi_id . '|' . Dec::n($ra->liter_aktual);
+                    $fp = Carbon::parse($ra->tanggal_penyaluran)->toDateString().'|'.(int) $ra->surat_rekomendasi_id.'|'.Dec::n($ra->liter_aktual);
                     $existingSalesCount[$fp] = ($existingSalesCount[$fp] ?? 0) + 1;
                 }
             }
@@ -208,7 +206,7 @@ class LaporanPenjualanImportService
             $counters = [];
             $countersDirty = [];
             $nextNomor = function (string $jenis, string $ym) use (&$counters, &$countersDirty): string {
-                $key = $jenis . '|' . $ym;
+                $key = $jenis.'|'.$ym;
                 if (! isset($counters[$key])) {
                     DB::table('penomoran')->insertOrIgnore([
                         'jenis' => $jenis, 'periode' => $ym, 'nomor_terakhir' => 0,
@@ -231,6 +229,7 @@ class LaporanPenjualanImportService
                 foreach ($penerimaanMap as $tgl => $liter) {
                     if (isset($existingPenerimaanDates[$tgl])) {
                         $penerimaanDilewati++;
+
                         continue;
                     }
                     $l = Dec::n($liter);
@@ -243,7 +242,7 @@ class LaporanPenjualanImportService
 
             // 4. Resolusi master & filter duplikat terlebih dahulu (sekalian hitung total liter penjualan baru)
             $roleAnggotaId = Role::query()->where('name', 'anggota')->value('id');
-            $userMorphClass = (new User())->getMorphClass();
+            $userMorphClass = (new User)->getMorphClass();
             $hashedDefaultPw = null;
             $existingUsernames = null;
 
@@ -274,6 +273,7 @@ class LaporanPenjualanImportService
                 if ($anggotaId === null) {
                     if (! $buatMasterOtomatis) {
                         $gagal[] = ['sheet' => $item['sheet'], 'baris' => $item['baris'], 'alasan' => "Anggota '{$namaPemilikEfektif}' belum terdaftar."];
+
                         continue;
                     }
 
@@ -288,7 +288,7 @@ class LaporanPenjualanImportService
                     $suffix = 1;
                     while (isset($existingUsernames[$username])) {
                         $suffix++;
-                        $username = mb_substr($baseUser, 0, 40) . '_' . $suffix;
+                        $username = mb_substr($baseUser, 0, 40).'_'.$suffix;
                     }
                     $existingUsernames[$username] = true;
 
@@ -312,7 +312,7 @@ class LaporanPenjualanImportService
 
                     do {
                         $urutAnggota++;
-                        $kodeAng = 'ANG-' . str_pad((string) $urutAnggota, 4, '0', STR_PAD_LEFT);
+                        $kodeAng = 'ANG-'.str_pad((string) $urutAnggota, 4, '0', STR_PAD_LEFT);
                     } while (DB::table('anggota')->where('kode_anggota', $kodeAng)->exists());
 
                     $anggotaId = (int) DB::table('anggota')->insertGetId([
@@ -333,12 +333,12 @@ class LaporanPenjualanImportService
                 // Resolve Kapal
                 $namaKapalEfektif = self::isPlaceholderKapal($namaKapalAsli) ? $namaPemilikEfektif : $namaKapalAsli;
                 $normKapal = self::normNama($namaKapalEfektif);
-                $kapalId = $kapalByKey[$anggotaId . '|' . $normKapal] ?? null;
+                $kapalId = $kapalByKey[$anggotaId.'|'.$normKapal] ?? null;
 
                 // Bila nama kapal asli berupa '-'/'o'/kosong, coba cocokkan lewat surat rekomendasi milik anggota yang sama
                 if ($kapalId === null && self::isPlaceholderKapal($namaKapalAsli) && $rekomRaw !== '') {
                     $baseRekom = self::baseNomorSurat($rekomRaw);
-                    $kandidat = $suratByAnggotaBase[$anggotaId . '|' . $baseRekom] ?? [];
+                    $kandidat = $suratByAnggotaBase[$anggotaId.'|'.$baseRekom] ?? [];
                     if (count($kandidat) === 1) {
                         $kapalId = $kandidat[0]['kapal_id'];
                     }
@@ -350,12 +350,13 @@ class LaporanPenjualanImportService
                 if ($kapalId === null) {
                     if (! $buatMasterOtomatis) {
                         $gagal[] = ['sheet' => $item['sheet'], 'baris' => $item['baris'], 'alasan' => "Kapal '{$namaKapalEfektif}' milik '{$namaPemilikEfektif}' belum terdaftar."];
+
                         continue;
                     }
 
                     do {
                         $urutKapal++;
-                        $kodeKap = 'KPL-' . str_pad((string) $urutKapal, 4, '0', STR_PAD_LEFT);
+                        $kodeKap = 'KPL-'.str_pad((string) $urutKapal, 4, '0', STR_PAD_LEFT);
                     } while (DB::table('kapal')->where('kode_kapal', $kodeKap)->exists());
 
                     $kapalId = (int) DB::table('kapal')->insertGetId([
@@ -371,7 +372,7 @@ class LaporanPenjualanImportService
                         'updated_at' => $nowTs,
                     ]);
 
-                    $kapalByKey[$anggotaId . '|' . $normKapal] = $kapalId;
+                    $kapalByKey[$anggotaId.'|'.$normKapal] = $kapalId;
                     $kapalGt[$kapalId] = $gt !== null && $gt > 0 ? Dec::n($gt) : null;
                     $kapalPk[$kapalId] = $pk !== null && $pk > 0 ? Dec::n($pk) : null;
                     $kapalByAnggota[$anggotaId][] = $kapalId;
@@ -393,9 +394,9 @@ class LaporanPenjualanImportService
                 }
 
                 // Resolve Surat Rekomendasi (dukung >1 surat per kapal+nomor rekom bila berbeda Vol Rekom atau baris duplikat di matriks)
-                $rekomNomor = $rekomRaw !== '' ? mb_substr($rekomRaw, 0, 72) : ('IMP-' . substr($tgl, 0, 4) . '-' . $kapalId);
+                $rekomNomor = $rekomRaw !== '' ? mb_substr($rekomRaw, 0, 72) : ('IMP-'.substr($tgl, 0, 4).'-'.$kapalId);
                 $baseRekom = self::baseNomorSurat($rekomNomor);
-                $kandidatSurat = $suratByKapalBase[$kapalId . '|' . $baseRekom] ?? [];
+                $kandidatSurat = $suratByKapalBase[$kapalId.'|'.$baseRekom] ?? [];
                 $slotMatriks = isset($item['slot']) ? (int) $item['slot'] : null;
                 $volRekomNorm = ($volRekom !== null && $volRekom > 0) ? Dec::n($volRekom) : null;
                 $suratId = null;
@@ -432,6 +433,7 @@ class LaporanPenjualanImportService
                 if ($suratId === null) {
                     if (! $buatMasterOtomatis) {
                         $gagal[] = ['sheet' => $item['sheet'], 'baris' => $item['baris'], 'alasan' => "Surat rekomendasi '{$rekomNomor}' untuk kapal '{$namaKapalEfektif}' belum terdaftar."];
+
                         continue;
                     }
 
@@ -440,7 +442,7 @@ class LaporanPenjualanImportService
                     if (isset($suratNomorTerpakai[$upperCand])) {
                         $n = 1;
                         do {
-                            $nomorUnik = mb_substr($baseRekom, 0, 74) . '#' . str_pad((string) $n, 2, '0', STR_PAD_LEFT);
+                            $nomorUnik = mb_substr($baseRekom, 0, 74).'#'.str_pad((string) $n, 2, '0', STR_PAD_LEFT);
                             $upperCand = mb_strtoupper($nomorUnik);
                             $n++;
                         } while (isset($suratNomorTerpakai[$upperCand]));
@@ -466,8 +468,8 @@ class LaporanPenjualanImportService
                         'updated_at' => $nowTs,
                     ]);
 
-                    $suratByKapalBase[$kapalId . '|' . $baseRekom][] = ['id' => $suratId, 'kuota' => $kuotaLiter];
-                    $suratByAnggotaBase[$anggotaId . '|' . $baseRekom][] = ['id' => $suratId, 'kapal_id' => $kapalId];
+                    $suratByKapalBase[$kapalId.'|'.$baseRekom][] = ['id' => $suratId, 'kuota' => $kuotaLiter];
+                    $suratByAnggotaBase[$anggotaId.'|'.$baseRekom][] = ['id' => $suratId, 'kapal_id' => $kapalId];
                     $suratBerlaku[$suratId] = ['mulai' => $mulai, 'sampai' => $sampai, 'kuota' => $kuotaLiter];
                     $suratBaru++;
                 } elseif (isset($suratBerlaku[$suratId])) {
@@ -490,16 +492,18 @@ class LaporanPenjualanImportService
                 // Baris khusus master (mis. Cek Rekom dengan penjualan bulan ini = 0): daftarkan master & catat kuota bulanan 0 L agar tampil di export bulan terkait
                 if (! Dec::gt($liter, 0)) {
                     $periodeNol = Carbon::parse($tgl)->startOfMonth()->toDateString();
-                    $kuotaNol[$suratId . '|' . $periodeNol] = $volRekomNorm ?? ($suratBerlaku[$suratId]['kuota'] ?? '1000.00');
+                    $kuotaNol[$suratId.'|'.$periodeNol] = $volRekomNorm ?? ($suratBerlaku[$suratId]['kuota'] ?? '1000.00');
+
                     continue;
                 }
 
                 // Cek duplikat (multiset: tanggal|surat_id|liter)
                 if ($lewatiDuplikat) {
-                    $fp = $tgl . '|' . $suratId . '|' . $liter;
+                    $fp = $tgl.'|'.$suratId.'|'.$liter;
                     if (($existingSalesCount[$fp] ?? 0) > 0) {
                         $existingSalesCount[$fp]--;
                         $duplikatDilewati++;
+
                         continue;
                     }
                 }
@@ -529,7 +533,7 @@ class LaporanPenjualanImportService
             // 6. Simpan Penerimaan BBM baru + kumpulkan mutasi stok penerimaan
             $mutasiPending = [];
             $pasokanDelta = []; // periode => ['diterima' => ..., 'disalurkan' => ...]
-            $penerimaanMorph = (new PenerimaanBbm())->getMorphClass();
+            $penerimaanMorph = (new PenerimaanBbm)->getMorphClass();
 
             foreach ($penerimaanBaru as $tgl => $liter) {
                 $tglC = Carbon::parse($tgl);
@@ -544,7 +548,6 @@ class LaporanPenjualanImportService
                     'nama_pemasok' => 'PT Pertamina Patra Niaga',
                     'liter' => $liter,
                     'status' => StatusPenerimaan::Terkonfirmasi->value,
-                    'override_pasokan' => false,
                     'dicatat_oleh' => $oleh->id,
                     'keterangan' => 'Import laporan penjualan',
                     'created_at' => $nowTs,
@@ -553,7 +556,7 @@ class LaporanPenjualanImportService
 
                 $mutasiPending[] = [
                     '_urut' => 0,
-                    'tanggal' => $tgl . ' 07:00:00',
+                    'tanggal' => $tgl.' 07:00:00',
                     'jenis' => JenisMutasi::Penerimaan->value,
                     'delta_fisik' => $liter,
                     'referensi_type' => $penerimaanMorph,
@@ -568,7 +571,7 @@ class LaporanPenjualanImportService
 
             // 7. Simpan Penjualan lengkap (pengajuan -> alokasi -> penyaluran -> tagihan -> pembayaran -> mutasi_stok)
             $hargaAktif = $this->harga->aktif();
-            $penyaluranMorph = (new PenyaluranBbm())->getMorphClass();
+            $penyaluranMorph = (new PenyaluranBbm)->getMorphClass();
             $kuotaDelta = []; // "surat_id|periode" => ['terpakai' => ..., 'batas' => ...]
 
             foreach ($siapImpor as $row) {
@@ -576,7 +579,7 @@ class LaporanPenjualanImportService
                 $tglC = Carbon::parse($tgl);
                 $ym = $tglC->format('Ym');
                 $periode = $tglC->copy()->startOfMonth()->toDateString();
-                $dt = $tgl . ' 12:00:00';
+                $dt = $tgl.' 12:00:00';
                 $liter = $row['liter'];
                 $totalRp = Dec::mul($liter, $hargaAktif);
 
@@ -652,7 +655,7 @@ class LaporanPenjualanImportService
                     'jumlah' => $totalRp,
                     'tanggal_pembayaran' => $dt,
                     'metode' => MetodePembayaran::Tunai->value,
-                    'nomor_bukti' => 'IMP-' . $noSlr,
+                    'nomor_bukti' => 'IMP-'.$noSlr,
                     'status' => StatusPembayaranCatatan::Sah->value,
                     'tagihan_aktif_id' => $tghId,
                     'diterima_oleh' => $oleh->id,
@@ -672,7 +675,7 @@ class LaporanPenjualanImportService
                     'created_at' => $nowTs,
                 ];
 
-                $kKey = $row['surat_id'] . '|' . $periode;
+                $kKey = $row['surat_id'].'|'.$periode;
                 $kuotaDelta[$kKey]['terpakai'] = Dec::add($kuotaDelta[$kKey]['terpakai'] ?? '0.00', $liter);
                 $kuotaDelta[$kKey]['batas'] = Dec::gt($row['vol_rekom'], $kuotaDelta[$kKey]['batas'] ?? '0.00')
                     ? $row['vol_rekom']
@@ -807,9 +810,9 @@ class LaporanPenjualanImportService
 
             if ($jmlPenjualan > 0 || $jmlPenerimaan > 0 || $anggotaBaru > 0 || $kapalBaru > 0 || $suratBaru > 0) {
                 if ($jmlPenjualan > 0) {
-                    $ringkasAudit = "Import Laporan Penjualan ({$jmlPenjualan} transaksi / " . Format::liter($totalLiterPenjualanBaru) . ')';
+                    $ringkasAudit = "Import Laporan Penjualan ({$jmlPenjualan} transaksi / ".Format::liter($totalLiterPenjualanBaru).')';
                 } elseif ($jmlPenerimaan > 0) {
-                    $ringkasAudit = "Import Laporan Stok/Penerimaan ({$jmlPenerimaan} hari / " . Format::liter($totalLiterPenerimaanBaru) . ')';
+                    $ringkasAudit = "Import Laporan Stok/Penerimaan ({$jmlPenerimaan} hari / ".Format::liter($totalLiterPenerimaanBaru).')';
                 } else {
                     $ringkasAudit = "Import Master/Rekomendasi ({$anggotaBaru} anggota, {$kapalBaru} kapal, {$suratBaru} surat)";
                 }
@@ -926,6 +929,7 @@ class LaporanPenjualanImportService
                     $currentDateHasSale = false;
                     $lastNo = null;
                     $inFooter = false;
+
                     continue;
                 }
 
@@ -942,6 +946,7 @@ class LaporanPenjualanImportService
                     $currentDateHasSale = false;
                     $lastNo = null;
                     $inFooter = false;
+
                     continue;
                 }
 
@@ -958,6 +963,7 @@ class LaporanPenjualanImportService
                     $currentDateHasSale = false;
                     $lastNo = null;
                     $inFooter = false;
+
                     continue;
                 }
 
@@ -983,6 +989,7 @@ class LaporanPenjualanImportService
                     || trim($gabungUpper) === 'SYAFRIYANI'
                 ) {
                     $inFooter = true;
+
                     continue;
                 }
 
@@ -1005,6 +1012,7 @@ class LaporanPenjualanImportService
                         if (count($kandidatHari) >= 15) {
                             $dayCols = $kandidatHari;
                         }
+
                         continue;
                     }
 
@@ -1017,6 +1025,7 @@ class LaporanPenjualanImportService
                         || in_array($kapalUpper, ['TOTAL', 'JUMLAH'], true)
                     ) {
                         $inFooter = true;
+
                         continue;
                     }
 
@@ -1040,7 +1049,7 @@ class LaporanPenjualanImportService
                     $tahun ??= (int) now()->year;
 
                     // Catat urutan kemunculan baris dengan (pemilik|kapal|no_rekom|vol_rekom) identik dalam 1 bulan agar 2 baris identik tidak tergabung
-                    $slotKey = self::normNama($namaPemilik) . '|' . self::normNama($namaKapal) . '|' . self::baseNomorSurat($rekom) . '|' . ($volRekom !== null && $volRekom > 0 ? Dec::n($volRekom) : '');
+                    $slotKey = self::normNama($namaPemilik).'|'.self::normNama($namaKapal).'|'.self::baseNomorSurat($rekom).'|'.($volRekom !== null && $volRekom > 0 ? Dec::n($volRekom) : '');
                     $slotIdx = $matrixSlotCount[$slotKey] ?? 0;
                     $matrixSlotCount[$slotKey] = $slotIdx + 1;
 
@@ -1128,13 +1137,15 @@ class LaporanPenjualanImportService
                 // Tangkap baris template sisa di bawah tabel (No melompat jauh / mundur tanpa tanggal)
                 if (! $adaTanggal && $noInt !== null && $lastNo !== null && ($noInt > $lastNo + 5 || $noInt < $lastNo)) {
                     $inFooter = true;
+
                     continue;
                 }
 
                 if ($adaTanggal) {
                     $parsedDate = self::parseTanggal($rawTgl);
                     if ($parsedDate === null) {
-                        $gagal[] = ['sheet' => $sheetName, 'baris' => $rowIdx, 'alasan' => 'Format tanggal tidak dikenali: ' . trim((string) $rawTgl)];
+                        $gagal[] = ['sheet' => $sheetName, 'baris' => $rowIdx, 'alasan' => 'Format tanggal tidak dikenali: '.trim((string) $rawTgl)];
+
                         continue;
                     }
                     $currentDate = $parsedDate;
