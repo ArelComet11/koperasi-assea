@@ -9,8 +9,10 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Components\Attributes\Exposed;
+use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Timebox;
 use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
@@ -58,6 +60,13 @@ class Login extends BaseLogin
 
         return app(LoginResponse::class);
     }
+
+    #[Unexposed]
+    public function getSubheading(): string|Htmlable|null
+    {
+        return parent::getSubheading() ?? 'Masuk dengan username dan kata sandi yang diberikan koperasi.';
+    }
+
     protected function getEmailFormComponent(): Component
     {
         return TextInput::make('username')

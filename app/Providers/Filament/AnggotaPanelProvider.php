@@ -41,6 +41,7 @@ class AnggotaPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.components.loading-login'))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('filament.components.login-merek'), scopes: Login::class)
             ->colors([
                 'primary' => Color::hex('#078B4B'),
                 'success' => Color::hex('#078B4B'),
