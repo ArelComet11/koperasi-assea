@@ -22,6 +22,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -37,27 +38,57 @@ use Illuminate\Database\Eloquent\Model;
 class PengajuanSayaResource extends Resource
 {
     protected static ?string $model = PengajuanPembelian::class;
+
     protected static ?string $slug = 'pengajuan-saya';
+
     protected static ?string $modelLabel = 'Pengajuan';
+
     protected static ?string $pluralModelLabel = 'Pengajuan Saya';
+
     protected static ?string $navigationLabel = 'Pengajuan Saya';
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-clipboard-document-list';
+
     protected static ?int $navigationSort = 5;
+
     protected static ?string $recordTitleAttribute = 'nomor_pengajuan';
 
-    public static function canViewAny(): bool { return (bool) Otorisasi::user()?->hasRole('anggota'); }
-    public static function canView(Model $record): bool { return static::canViewAny(); }
-    public static function canCreate(): bool { return static::canViewAny() && Otorisasi::bisa('pengajuan.create'); }
-    public static function canEdit(Model $record): bool { return false; }
-    public static function canDelete(Model $record): bool { return false; }
-    public static function canDeleteAny(): bool { return false; }
+    public static function canViewAny(): bool
+    {
+        return (bool) Otorisasi::user()?->hasRole('anggota');
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny() && Otorisasi::bisa('pengajuan.create');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false;
+    }
 
     public static function getNavigationItems(): array
     {
         $induk = array_map(
             fn (NavigationItem $item) => $item->isActiveWhen(
-                fn () => request()->routeIs(static::getRouteBaseName() . '.*')
-                    && ! request()->routeIs(static::getRouteBaseName() . '.create')
+                fn () => request()->routeIs(static::getRouteBaseName().'.*')
+                    && ! request()->routeIs(static::getRouteBaseName().'.create')
             ),
             parent::getNavigationItems(),
         );
@@ -66,7 +97,7 @@ class PengajuanSayaResource extends Resource
             NavigationItem::make('Ajukan Pembelian BBM')->icon('heroicon-o-plus-circle')->sort(4)
                 ->visible(fn () => static::canCreate())
                 ->url(static::getUrl('create'))
-                ->isActiveWhen(fn () => request()->routeIs(static::getRouteBaseName() . '.create')),
+                ->isActiveWhen(fn () => request()->routeIs(static::getRouteBaseName().'.create')),
             ...$induk,
         ];
     }
@@ -96,7 +127,7 @@ class PengajuanSayaResource extends Resource
                         }
                         $s = $get('surat_rekomendasi_id') ? SuratRekomendasi::query()->find($get('surat_rekomendasi_id')) : null;
 
-                        return $s ? 'Sisa kuota bulan ini: ' . Format::liter(app(KuotaService::class)->sisa($s)) : 'Pilih surat rekomendasi yang berlaku.';
+                        return $s ? 'Sisa kuota bulan ini: '.Format::liter(app(KuotaService::class)->sisa($s)) : 'Pilih surat rekomendasi yang berlaku.';
                     }),
                 TextInput::make('liter_diminta')->label('Jumlah BBM yang diminta')->numeric()->required()->minValue(1)->suffix('liter')->live(onBlur: true)
                     ->afterStateUpdated(function (Get $get, Set $set) use ($harga) {
@@ -117,6 +148,9 @@ class PengajuanSayaResource extends Resource
         $rp = fn ($v) => $v === null ? '-' : Format::rupiah($v);
 
         return $schema->components([
+            Section::make('Tahapan pengajuan')->schema([
+                ViewEntry::make('tahapan')->hiddenLabel()->view('filament.infolists.tahapan-pengajuan'),
+            ]),
             Section::make('Pengajuan')->schema([
                 TextEntry::make('nomor_pengajuan')->label('Nomor'),
                 TextEntry::make('status_label')->label('Status')->badge()->color(fn ($record) => $record->statusTampil()[1]),
@@ -136,7 +170,7 @@ class PengajuanSayaResource extends Resource
                     ->state(function (?PengajuanPembelian $record): ?string {
                         $selisih = $record?->tagihan?->penyesuaian()->where('diterapkan', false)->sum('selisih');
 
-                        return Dec::lt($selisih, 0) ? 'Menunggu pengembalian ' . Format::rupiah(Dec::sub('0', $selisih)) : null;
+                        return Dec::lt($selisih, 0) ? 'Menunggu pengembalian '.Format::rupiah(Dec::sub('0', $selisih)) : null;
                     })
                     ->visible(fn (?PengajuanPembelian $record) => (bool) $record?->tagihan?->penyesuaian()->where('diterapkan', false)->exists()),
                 TextEntry::make('catatan')->placeholder('-'),
