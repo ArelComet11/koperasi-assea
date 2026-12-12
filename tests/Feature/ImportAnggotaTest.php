@@ -46,12 +46,12 @@ class ImportAnggotaTest extends TestCase
         $admin = $this->admin();
 
         $rows = [
-            ['kode_anggota', 'nama_lengkap', 'username', 'password', 'telepon', 'email', 'tanggal_bergabung', 'alamat', 'keterangan'],
-            ['ANG-2001', 'Ahmad Nelayan', 'ahmad_nelayan', 'Rahasia123', '0811111111', 'ahmad@test.id', '2026-11-01', 'Jl. Pantai 1', 'Aktif'],
-            ['', 'Rahmat Laut', 'rahmat_laut', '', '0822222222', '', '15/11/2026', 'Jl. Pantai 2', 'Kode & sandi otomatis'],
+            ['kode_anggota', 'nama_lengkap', 'username', 'password', 'nik', 'telepon', 'tanggal_bergabung', 'alamat', 'keterangan'],
+            ['ANG-2001', 'Ahmad Nelayan', 'ahmad_nelayan', 'Rahasia123', '7471010101900001', '0811111111', '2026-11-01', 'Jl. Pantai 1', 'Aktif'],
+            ['', 'Rahmat Laut', 'rahmat_laut', '', '', '0822222222', '15/11/2026', 'Jl. Pantai 2', 'Kode & sandi otomatis'],
             ['', '', '', '', '', '', '', '', ''], // baris kosong harus dilewati
             ['ANG-2003', 'Duplikat User', 'ahmad_nelayan', 'Rahasia123', '', '', '', '', 'Harus gagal duplikat'],
-            ['ANG-2004', 'Email Salah', 'email_salah', 'Rahasia123', '', 'bukan-email', '', '', 'Harus gagal email'],
+            ['ANG-2004', 'NIK Salah', 'nik_salah', 'Rahasia123', '12345', '', '', '', 'Harus gagal NIK'],
         ];
 
         $tmpPath = storage_path('framework/testing/test-import-anggota.xlsx');
@@ -75,6 +75,7 @@ class ImportAnggotaTest extends TestCase
 
         $ahmad = Anggota::query()->where('kode_anggota', 'ANG-2001')->firstOrFail();
         $this->assertSame('Ahmad Nelayan', $ahmad->nama_lengkap);
+        $this->assertSame('7471010101900001', $ahmad->nik);
         $this->assertTrue($ahmad->user->hasRole('anggota'));
         $this->assertTrue(Hash::check('Rahasia123', $ahmad->user->password));
 

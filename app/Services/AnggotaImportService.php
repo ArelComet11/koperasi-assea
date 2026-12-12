@@ -18,7 +18,7 @@ class AnggotaImportService
         'username' => ['username', 'user', 'akun', 'nama_pengguna'],
         'password' => ['password', 'kata_sandi', 'sandi', 'pass'],
         'telepon' => ['telepon', 'no_hp', 'hp', 'no_telepon', 'telp', 'wa', 'whatsapp'],
-        'email' => ['email', 'surel', 'alamat_email'],
+        'nik' => ['nik', 'no_ktp', 'nomor_ktp', 'ktp'],
         'tanggal_bergabung' => ['tanggal_bergabung', 'tgl_bergabung', 'tanggal_gabung', 'bergabung'],
         'alamat' => ['alamat'],
         'keterangan' => ['keterangan', 'catatan'],
@@ -78,7 +78,7 @@ class AnggotaImportService
                 if ($password === '' && $passwordBawaan !== null) {
                     $password = $passwordBawaan;
                 }
-                $email = trim((string) ($nilai['email'] ?? ''));
+                $nik = trim((string) ($nilai['nik'] ?? ''));
                 $telepon = trim((string) ($nilai['telepon'] ?? ''));
 
                 if ($nama === '') {
@@ -98,9 +98,6 @@ class AnggotaImportService
                 }
                 if ($password === '' || mb_strlen($password) < 8) {
                     throw new BisnisException('Kata sandi kosong atau kurang dari 8 karakter (isi kolom password atau isi kata sandi bawaan).');
-                }
-                if ($email !== '' && ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    throw new BisnisException("Format email '{$email}' tidak valid.");
                 }
 
                 if ($kode === '') {
@@ -125,7 +122,7 @@ class AnggotaImportService
                     'username' => $username,
                     'password' => $password,
                     'telepon' => $telepon !== '' ? mb_substr($telepon, 0, 30) : null,
-                    'email' => $email !== '' ? $email : null,
+                    'nik' => $nik !== '' ? $nik : null,
                     'tanggal_bergabung' => $tanggal,
                     'alamat' => trim((string) ($nilai['alamat'] ?? '')) ?: null,
                     'keterangan' => trim((string) ($nilai['keterangan'] ?? '')) ?: null,

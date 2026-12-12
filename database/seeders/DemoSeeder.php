@@ -34,7 +34,7 @@ class DemoSeeder extends Seeder
 
         $anggota = app(AnggotaService::class)->buat([
             'kode_anggota' => 'ANG-CONTOH-001', 'nama_lengkap' => 'Anggota Contoh', 'username' => 'anggota.contoh',
-            'password' => 'ContohAnggota123', 'alamat' => 'Alamat contoh', 'telepon' => '0800000000', 'email' => null,
+            'password' => 'ContohAnggota123', 'alamat' => 'Alamat contoh', 'telepon' => '0800000000',
         ], $admin);
 
         $kapal = Kapal::create([

@@ -48,7 +48,7 @@ trait MembuatData
         $admin = $this->admin();
         $anggota = app(AnggotaService::class)->buat([
             'kode_anggota' => $kode, 'nama_lengkap' => "Anggota {$kode}", 'username' => strtolower($kode),
-            'password' => 'rahasia1234', 'email' => null,
+            'password' => 'rahasia1234',
         ], $admin);
 
         $kapal = Kapal::create(['kode_kapal' => "KPL-{$kode}", 'anggota_id' => $anggota->id, 'nama_kapal' => "KM {$kode}", 'status' => 'aktif']);

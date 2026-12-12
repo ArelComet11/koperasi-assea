@@ -413,28 +413,34 @@ class AdminPanelAuditTest extends TestCase
     public function test_perbaikan_whitebox_1_sampai_12(): void
     {
         $admin = $this->admin();
-        $admin->forceFill(['email' => 'admin-unik@example.com'])->save();
         $this->actingAs($admin);
 
-        // #1 Duplikat email anggota ditolak validasi form (bukan 500) & AnggotaService aman tanpa key email
-        Livewire::actingAs($admin)->test(CreateAnggota::class)
-            ->fillForm([
-                'username' => 'anggota_dup',
-                'password' => 'rahasia1234',
-                'kode_anggota' => 'ANG-DUP',
-                'nama_lengkap' => 'Anggota Duplikat',
-                'email' => 'admin-unik@example.com',
-            ])
-            ->call('create')
-            ->assertHasFormErrors(['email']);
+        // #1 NIK ganda / salah format ditolak validasi form (bukan 500) & AnggotaService aman tanpa key nik
+        app(\App\Services\AnggotaService::class)->buat([
+            'kode_anggota' => 'ANG-NIK1', 'nama_lengkap' => 'Pemilik NIK', 'username' => 'pemilik_nik',
+            'password' => 'rahasia1234', 'nik' => '7471010101900001',
+        ], $admin);
 
-        $anggotaTanpaKeyEmail = app(\App\Services\AnggotaService::class)->buat([
-            'kode_anggota' => 'ANG-NOEM',
-            'nama_lengkap' => 'Tanpa Email Key',
-            'username' => 'tanpaemailkey',
+        foreach (['7471010101900001', '12345'] as $nikSalah) {
+            Livewire::actingAs($admin)->test(CreateAnggota::class)
+                ->fillForm([
+                    'username' => 'anggota_dup',
+                    'password' => 'rahasia1234',
+                    'kode_anggota' => 'ANG-DUP',
+                    'nama_lengkap' => 'Anggota Duplikat',
+                    'nik' => $nikSalah,
+                ])
+                ->call('create')
+                ->assertHasFormErrors(['nik']);
+        }
+
+        $anggotaTanpaKeyNik = app(\App\Services\AnggotaService::class)->buat([
+            'kode_anggota' => 'ANG-NONIK',
+            'nama_lengkap' => 'Tanpa NIK Key',
+            'username' => 'tanpanikkey',
             'password' => 'rahasia1234',
         ], $admin);
-        $this->assertNull($anggotaTanpaKeyEmail->email);
+        $this->assertNull($anggotaTanpaKeyNik->nik);
 
         // #2 Dec::n aman pada notasi ilmiah, spasi, dan input non-numerik
         $this->assertSame('0.00', \App\Support\Dec::n(0.00001));
@@ -492,7 +498,7 @@ class AdminPanelAuditTest extends TestCase
 
         // #7 Filter cari di laporan surat & filter anggota_id di laporan keuangan bekerja
         $this->assertCount(0, app(LaporanService::class)->bangun('surat', ['cari' => 'TIDAK-ADA-999'])['rows']);
-        $lapKeuKosong = app(LaporanService::class)->bangun('keuangan', ['anggota_id' => $anggotaTanpaKeyEmail->id]);
+        $lapKeuKosong = app(LaporanService::class)->bangun('keuangan', ['anggota_id' => $anggotaTanpaKeyNik->id]);
         $this->assertSame('Rp0', $lapKeuKosong['ringkasan']['Total pembayaran diterima']);
 
         // #8 Berita berstatus Terbit wajib/otomatis punya published_at sehingga tampil di publik

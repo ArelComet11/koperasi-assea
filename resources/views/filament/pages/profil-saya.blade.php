@@ -6,7 +6,7 @@
                 'Nama lengkap' => $anggota->nama_lengkap,
                 'Username' => $user->username,
                 'Telepon' => $anggota->telepon ?: '-',
-                'Email' => $anggota->email ?: '-',
+                'NIK' => $anggota->nik ?: '-',
                 'Status' => $anggota->status->getLabel(),
                 'Bergabung' => $anggota->tanggal_bergabung?->translatedFormat('d F Y') ?: '-',
                 'Alamat' => $anggota->alamat ?: '-',

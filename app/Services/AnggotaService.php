@@ -17,23 +17,20 @@ class AnggotaService
         Otorisasi::pastikan($oleh, 'anggota.create');
         $this->validasiPassword($data['password'] ?? '');
 
-        $email = isset($data['email']) && trim((string) $data['email']) !== '' ? trim((string) $data['email']) : null;
-        if ($email !== null && User::query()->where('email', $email)->exists()) {
-            throw new BisnisException('Alamat email sudah digunakan oleh akun lain.');
-        }
+        $nik = $this->validasiNik($data['nik'] ?? null);
 
-        return DB::transaction(function () use ($data, $oleh, $email) {
+        return DB::transaction(function () use ($data, $oleh, $nik) {
             $user = new User();
             $user->forceFill([
                 'username' => $data['username'], 'name' => $data['nama_lengkap'],
-                'email' => $email, 'password' => $data['password'], 'is_active' => true,
+                'password' => $data['password'], 'is_active' => true,
             ])->save();
             $user->assignRole('anggota');
 
             $anggota = new Anggota();
             $anggota->fill([
-                'kode_anggota' => $data['kode_anggota'], 'nama_lengkap' => $data['nama_lengkap'],
-                'alamat' => $data['alamat'] ?? null, 'telepon' => $data['telepon'] ?? null, 'email' => $email,
+                'kode_anggota' => $data['kode_anggota'], 'nama_lengkap' => $data['nama_lengkap'], 'nik' => $nik,
+                'alamat' => $data['alamat'] ?? null, 'telepon' => $data['telepon'] ?? null,
                 'status' => StatusAktif::Aktif->value, 'tanggal_bergabung' => $data['tanggal_bergabung'] ?? today()->toDateString(),
                 'keterangan' => $data['keterangan'] ?? null,
             ]);
@@ -50,21 +47,16 @@ class AnggotaService
     {
         Otorisasi::pastikan($oleh, 'anggota.update');
 
-        $email = array_key_exists('email', $data)
-            ? (trim((string) $data['email']) !== '' ? trim((string) $data['email']) : null)
-            : $anggota->email;
-        if ($email !== null && User::query()->where('email', $email)->whereKeyNot($anggota->user_id)->exists()) {
-            throw new BisnisException('Alamat email sudah digunakan oleh akun lain.');
+        if (array_key_exists('nik', $data)) {
+            $data['nik'] = $this->validasiNik($data['nik'], $anggota);
         }
 
-        return DB::transaction(function () use ($anggota, $data, $oleh, $email) {
-            $lama = $anggota->only(['kode_anggota', 'nama_lengkap', 'alamat', 'telepon', 'email', 'keterangan']);
-            $data['email'] = $email;
-            $anggota->fill(array_intersect_key($data, array_flip(['kode_anggota', 'nama_lengkap', 'alamat', 'telepon', 'email', 'tanggal_bergabung', 'keterangan'])))->save();
+        return DB::transaction(function () use ($anggota, $data, $oleh) {
+            $lama = $anggota->only(['kode_anggota', 'nama_lengkap', 'nik', 'alamat', 'telepon', 'keterangan']);
+            $anggota->fill(array_intersect_key($data, array_flip(['kode_anggota', 'nama_lengkap', 'nik', 'alamat', 'telepon', 'tanggal_bergabung', 'keterangan'])))->save();
 
             $user = $anggota->user;
             $user->name = $anggota->nama_lengkap;
-            $user->email = $email;
             if (! empty($data['username']) && $data['username'] !== $user->username) {
                 $user->username = $data['username'];
             }
@@ -109,5 +101,24 @@ class AnggotaService
         if (mb_strlen($password) < 8) {
             throw new BisnisException('Kata sandi minimal 8 karakter.');
         }
+    }
+
+    /** NIK opsional; bila diisi harus 16 digit angka dan belum dipakai anggota lain. */
+    private function validasiNik(mixed $nik, ?Anggota $kecuali = null): ?string
+    {
+        $nik = trim((string) $nik);
+        if ($nik === '') {
+            return null;
+        }
+        if (preg_match('/^\d{16}$/', $nik) !== 1) {
+            throw new BisnisException('NIK harus 16 digit angka.');
+        }
+        $terpakai = Anggota::withTrashed()->where('nik', $nik)
+            ->when($kecuali, fn ($q) => $q->whereKeyNot($kecuali->getKey()))->exists();
+        if ($terpakai) {
+            throw new BisnisException("NIK {$nik} sudah terdaftar pada anggota lain.");
+        }
+
+        return $nik;
     }
 }

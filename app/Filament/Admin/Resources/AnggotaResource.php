@@ -54,9 +54,9 @@ class AnggotaResource extends Resource
                 TextInput::make('kode_anggota')->required()->maxLength(30)->unique(ignoreRecord: true)
                     ->default(fn () => 'ANG-' . str_pad((string) ((Anggota::withTrashed()->max('id') ?? 0) + 1), 4, '0', STR_PAD_LEFT)),
                 TextInput::make('nama_lengkap')->required()->maxLength(150),
+                TextInput::make('nik')->label('NIK')->length(16)->regex('/^\d{16}$/')->unique(ignoreRecord: true)
+                    ->validationMessages(['regex' => 'NIK harus 16 digit angka.', 'unique' => 'NIK sudah terdaftar pada anggota lain.']),
                 TextInput::make('telepon')->tel()->maxLength(30),
-                TextInput::make('email')->email()->maxLength(150)
-                    ->unique(table: 'users', column: 'email', ignorable: fn (?Anggota $record) => $record?->user),
                 DatePicker::make('tanggal_bergabung')->default(today()),
                 Textarea::make('alamat')->columnSpanFull(),
                 Textarea::make('keterangan')->columnSpanFull(),
@@ -70,9 +70,9 @@ class AnggotaResource extends Resource
             Section::make('Profil anggota')->schema([
                 TextEntry::make('kode_anggota')->label('Kode'),
                 TextEntry::make('nama_lengkap')->label('Nama'),
+                TextEntry::make('nik')->label('NIK')->placeholder('-'),
                 TextEntry::make('user.username')->label('Username'),
                 TextEntry::make('telepon')->placeholder('-'),
-                TextEntry::make('email')->placeholder('-'),
                 TextEntry::make('status')->badge(),
                 TextEntry::make('tanggal_bergabung')->date('d F Y')->placeholder('-'),
                 TextEntry::make('alamat')->placeholder('-')->columnSpan(2),
@@ -87,6 +87,7 @@ class AnggotaResource extends Resource
             ->columns([
                 TextColumn::make('kode_anggota')->label('Kode')->searchable()->sortable(),
                 TextColumn::make('nama_lengkap')->label('Nama')->searchable()->sortable(),
+                TextColumn::make('nik')->label('NIK')->searchable()->placeholder('-'),
                 TextColumn::make('user.username')->label('Username')->searchable(),
                 TextColumn::make('telepon')->searchable(),
                 TextColumn::make('kapal_count')->counts('kapal')->label('Kapal')->alignCenter(),

@@ -14,7 +14,7 @@ class Anggota extends Model
 
     protected $table = 'anggota';
 
-    protected $fillable = ['kode_anggota', 'nama_lengkap', 'alamat', 'telepon', 'email', 'status', 'tanggal_bergabung', 'keterangan'];
+    protected $fillable = ['kode_anggota', 'nama_lengkap', 'alamat', 'telepon', 'nik', 'status', 'tanggal_bergabung', 'keterangan'];
 
     protected function casts(): array
     {
