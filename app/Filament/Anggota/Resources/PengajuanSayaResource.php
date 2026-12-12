@@ -150,7 +150,7 @@ class PengajuanSayaResource extends Resource
         return $schema->components([
             Section::make('Tahapan pengajuan')->schema([
                 ViewEntry::make('tahapan')->hiddenLabel()->view('filament.infolists.tahapan-pengajuan'),
-            ]),
+            ])->columnSpanFull(),
             Section::make('Pengajuan')->schema([
                 TextEntry::make('nomor_pengajuan')->label('Nomor'),
                 TextEntry::make('status_label')->label('Status')->badge()->color(fn ($record) => $record->statusTampil()[1]),
