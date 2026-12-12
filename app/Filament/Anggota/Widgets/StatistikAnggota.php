@@ -20,6 +20,9 @@ class StatistikAnggota extends StatsOverviewWidget
 
     protected static ?int $sort = -2;
 
+    /** Dua kolom di layar HP agar enam kartu tidak memanjang ke bawah. */
+    protected int|array|null $columns = ['default' => 2, '@xl' => 3, '!@lg' => 3];
+
     public static function canView(): bool
     {
         return (bool) Otorisasi::user()?->hasRole('anggota');

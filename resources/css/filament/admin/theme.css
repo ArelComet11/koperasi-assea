@@ -48,3 +48,18 @@
 .fi-ta-text {
     @apply tabular-nums;
 }
+
+/* Layar HP: kartu statistik lebih ringkas. */
+@media (max-width: 639px) {
+    .fi-wi-stats-overview-stat {
+        @apply p-4;
+
+        & .fi-wi-stats-overview-stat-value {
+            @apply text-xl;
+        }
+
+        & .fi-wi-stats-overview-stat-label {
+            @apply text-xs;
+        }
+    }
+}
