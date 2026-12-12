@@ -3,6 +3,11 @@
 @endphp
 
 <aside class="login-merek" aria-hidden="true">
+    @unless ($panelAnggota)
+        {{-- Latar depot BBM 3D; hanya dipasang di laptop yang mendukung WebGL. --}}
+        <div class="login-merek__depot" data-depot-3d></div>
+    @endunless
+
     <div class="login-merek__isi">
         <div class="login-merek__logo">
             <x-logo :size="64" circle />
@@ -34,3 +39,7 @@
 </aside>
 
 @vite('resources/js/login-kapal.js')
+
+@unless ($panelAnggota)
+    @vite('resources/js/login-depot.js')
+@endunless

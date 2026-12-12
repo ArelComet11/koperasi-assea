@@ -153,3 +153,27 @@
 .login-merek__animasi--laut {
     @apply mask-x-from-75% mask-x-to-100% mask-b-from-80%;
 }
+
+/* Login admin: depot BBM 3D sebagai latar panel merek, teks di atas dengan gradasi agar tetap terbaca. */
+.login-merek__depot {
+    @apply pointer-events-none absolute inset-0 hidden lg:block;
+
+    & canvas {
+        @apply block size-full;
+    }
+}
+
+.login-merek--3d {
+    @apply lg:items-start lg:pt-14;
+
+    &::before,
+    &::after,
+    & .login-merek__ombak,
+    & .login-merek__animasi {
+        @apply lg:hidden;
+    }
+
+    & .login-merek__depot::after {
+        @apply absolute inset-x-0 top-0 h-3/5 bg-linear-to-b from-[#075B37]/90 via-[#075B37]/45 to-transparent content-[''];
+    }
+}

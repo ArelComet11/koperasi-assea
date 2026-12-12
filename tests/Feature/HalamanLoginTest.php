@@ -56,6 +56,17 @@ class HalamanLoginTest extends TestCase
         }
     }
 
+    public function test_depot_3d_hanya_dipasang_di_login_admin(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('data-depot-3d', false);
+
+        $this->get('/anggota/login')
+            ->assertOk()
+            ->assertDontSee('data-depot-3d', false);
+    }
+
     public function test_panel_merek_tidak_muncul_di_halaman_setelah_login(): void
     {
         $this->actingAs($this->admin())->get('/admin')
