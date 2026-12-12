@@ -2,10 +2,11 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 
 @source '../../../../app/Filament/Admin/**/*';
+@source '../../../../app/Filament/Anggota/**/*';
 @source '../../../../app/Filament/Support/**/*';
 @source '../../../../resources/views/filament/**/*';
 
-/* Tema koperasi: latar kehijauan lembut, kartu lebih bulat, menu aktif bernuansa hijau. */
+/* Dipakai panel admin dan anggota. Tema koperasi: latar kehijauan lembut, kartu lebih bulat, menu aktif bernuansa hijau. */
 
 .fi-body {
     @apply bg-[#f6f8f7] dark:bg-gray-950;
