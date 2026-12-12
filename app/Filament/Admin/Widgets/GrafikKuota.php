@@ -2,15 +2,17 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Filament\Support\GayaGrafik;
 use App\Models\KuotaRekomendasiBulanan;
 use App\Support\Otorisasi;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class GrafikKuota extends ChartWidget
 {
     protected static ?bool $isLazyLoaded = false;
 
-    protected ?string $maxHeight = '260px';
+    protected ?string $maxHeight = '380px';
 
     public static function canView(): bool
     {
@@ -33,13 +35,25 @@ class GrafikKuota extends ChartWidget
             ->where('periode', now()->startOfMonth()->toDateString())
             ->orderByRaw('(liter_terpakai + liter_dialokasikan) DESC')->limit(10)->get();
 
+        /** Segmen tengah tumpukan tanpa sudut membulat; hanya ujung kanan (Sisa) yang membulat. */
+        $segmen = ['borderRadius' => 0, 'borderSkipped' => false, 'maxBarThickness' => 22];
+
         return [
             'datasets' => [
-                ['label' => 'Aktual', 'data' => $rows->map(fn ($r) => (float) $r->liter_terpakai)->all(), 'backgroundColor' => '#078B4B'],
-                ['label' => 'Alokasi aktif', 'data' => $rows->map(fn ($r) => (float) $r->liter_dialokasikan)->all(), 'backgroundColor' => '#E5B51B'],
-                ['label' => 'Sisa', 'data' => $rows->map(fn ($r) => (float) $r->sisa)->all(), 'backgroundColor' => '#C9D6CE'],
+                GayaGrafik::batang('Aktual', $rows->map(fn ($r) => (float) $r->liter_terpakai)->all(), GayaGrafik::HIJAU, $segmen),
+                GayaGrafik::batang('Alokasi aktif', $rows->map(fn ($r) => (float) $r->liter_dialokasikan)->all(), GayaGrafik::KUNING, $segmen),
+                GayaGrafik::batang('Sisa', $rows->map(fn ($r) => (float) $r->sisa)->all(), GayaGrafik::ABU, [
+                    'borderRadius' => ['topRight' => 6, 'bottomRight' => 6],
+                    'borderSkipped' => false,
+                    'maxBarThickness' => 22,
+                ]),
             ],
             'labels' => $rows->map(fn ($r) => $r->suratRekomendasi?->nomor_surat ?? '-')->all(),
         ];
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return GayaGrafik::opsi(horizontal: true, bertumpuk: true, legenda: true);
     }
 }

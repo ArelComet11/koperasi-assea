@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Widgets;
 
 use App\Enums\StatusAktif;
 use App\Enums\StatusPengajuan;
+use App\Filament\Support\KartuStatistik;
 use App\Models\Anggota;
 use App\Models\Kapal;
 use App\Models\PengajuanPembelian;
@@ -34,7 +35,9 @@ class StatistikOperasional extends StatsOverviewWidget
     protected function getStats(): array
     {
         $stok = app(StokService::class)->ringkasan();
-        $bulanIni = app(PasokanService::class)->ringkasan();
+        $pasokan = app(PasokanService::class);
+        $bulanIni = $pasokan->ringkasan();
+        $riwayat = $pasokan->riwayat();
         $namaBulan = now()->translatedFormat('F Y');
         $suratAktif = SuratRekomendasi::query()->where('status', 'aktif')->whereDate('berlaku_mulai', '<=', today())->whereDate('berlaku_sampai', '>=', today())->count();
         $menunggu = PengajuanPembelian::query()->where('status', StatusPengajuan::MenungguPersetujuan->value)->count();
@@ -45,8 +48,9 @@ class StatistikOperasional extends StatsOverviewWidget
             Stat::make('Surat rekomendasi aktif', $suratAktif)->icon('heroicon-o-document-text'),
             Stat::make('Total pengajuan', PengajuanPembelian::query()->count())->icon('heroicon-o-clipboard-document-list'),
             Stat::make('Menunggu persetujuan', $menunggu)->icon('heroicon-o-clock')->color($menunggu > 0 ? 'warning' : 'success'),
-            Stat::make('Total BBM diterima', Format::liter($bulanIni['diterima']))->description('Bulan '.$namaBulan),
-            Stat::make('Total BBM tersalurkan', Format::liter($bulanIni['disalurkan']))->description('Bulan '.$namaBulan),
+            KartuStatistik::tren('BBM diterima '.$namaBulan, Format::liter($bulanIni['diterima']), array_column($riwayat, 'diterima')),
+            KartuStatistik::tren('BBM tersalurkan '.$namaBulan, Format::liter($bulanIni['disalurkan']), array_column($riwayat, 'disalurkan')),
+            KartuStatistik::meterBatas($bulanIni),
             Stat::make('Stok BBM fisik', Format::liter($stok['fisik']))->icon('heroicon-o-archive-box')->color('success'),
         ];
     }

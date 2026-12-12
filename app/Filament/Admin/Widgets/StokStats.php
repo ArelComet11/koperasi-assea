@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Filament\Support\KartuStatistik;
 use App\Services\PasokanService;
 use App\Services\StokService;
 use App\Support\Format;
@@ -23,13 +24,15 @@ class StokStats extends StatsOverviewWidget
     protected function getStats(): array
     {
         $s = app(StokService::class)->ringkasan();
-        $bulanIni = app(PasokanService::class)->ringkasan();
+        $pasokan = app(PasokanService::class);
+        $bulanIni = $pasokan->ringkasan();
+        $riwayat = $pasokan->riwayat();
         $namaBulan = now()->translatedFormat('F Y');
 
         return [
             Stat::make('Stok fisik saat ini', Format::liter($s['fisik']))->icon('heroicon-o-archive-box')->description('Saldo tangki saat ini (seluruh periode)')->color('success'),
-            Stat::make('Total penerimaan', Format::liter($bulanIni['diterima']))->description('Bulan '.$namaBulan),
-            Stat::make('Total penyaluran', Format::liter($bulanIni['disalurkan']))->description('Bulan '.$namaBulan),
+            KartuStatistik::tren('Penerimaan '.$namaBulan, Format::liter($bulanIni['diterima']), array_column($riwayat, 'diterima')),
+            KartuStatistik::tren('Penyaluran '.$namaBulan, Format::liter($bulanIni['disalurkan']), array_column($riwayat, 'disalurkan')),
         ];
     }
 }

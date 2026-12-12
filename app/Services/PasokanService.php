@@ -106,6 +106,36 @@ class PasokanService
         ];
     }
 
+    /**
+     * Penerimaan dan penyaluran per bulan untuk beberapa bulan terakhir (termasuk bulan berjalan), urut dari terlama.
+     * Bulan tanpa catatan bernilai 0.
+     *
+     * @return array<int, array{periode: string, diterima: float, disalurkan: float}>
+     */
+    public function riwayat(int $jumlahBulan = 6): array
+    {
+        $akhir = $this->periode();
+        $awal = $akhir->copy()->subMonths($jumlahBulan - 1);
+
+        $baris = KuotaPasokanBulanan::query()
+            ->whereBetween('periode', [$awal->toDateString(), $akhir->toDateString()])
+            ->get(['periode', 'total_diterima', 'total_disalurkan'])
+            ->keyBy(fn (KuotaPasokanBulanan $r): string => $r->periode->toDateString());
+
+        $hasil = [];
+
+        for ($bulan = $awal->copy(); $bulan->lte($akhir); $bulan->addMonth()) {
+            $r = $baris->get($bulan->toDateString());
+            $hasil[] = [
+                'periode' => $bulan->toDateString(),
+                'diterima' => (float) ($r?->total_diterima ?? 0),
+                'disalurkan' => (float) ($r?->total_disalurkan ?? 0),
+            ];
+        }
+
+        return $hasil;
+    }
+
     /** Batas baru berlaku untuk bulan berjalan dan seterusnya, selama tidak di bawah pemakaian yang sudah ada. */
     public function terapkanBatasBaru(): void
     {

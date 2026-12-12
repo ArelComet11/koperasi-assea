@@ -3,6 +3,8 @@
 namespace App\Filament\Support;
 
 use App\Support\Otorisasi;
+use Carbon\Carbon;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 /** Dasar grafik 12 bulan dengan filter tahun. Subclass cukup mengisi deret(). */
@@ -11,10 +13,17 @@ abstract class BulananChart extends ChartWidget
     protected static ?bool $isLazyLoaded = false;
 
     protected static string $izin = '';
+
     protected static string $judul = '';
+
     protected static string $label = '';
+
     protected static string $warna = '#078B4B';
+
     protected static string $jenis = 'bar';
+
+    /** Satuan untuk tooltip dan sumbu: 'L', 'Rp', atau teks lain. */
+    protected static string $satuan = 'L';
 
     protected ?string $maxHeight = '260px';
 
@@ -47,16 +56,23 @@ abstract class BulananChart extends ChartWidget
     {
         $tahun = (int) ($this->filter ?: now()->year);
 
+        $deret = $this->deret($tahun);
+
         return [
-            'datasets' => [[
-                'label' => static::$label,
-                'data' => $this->deret($tahun),
-                'backgroundColor' => static::$warna . (static::$jenis === 'line' ? '33' : ''),
-                'borderColor' => static::$warna,
-                'fill' => static::$jenis === 'line',
-            ]],
+            'datasets' => [
+                static::$jenis === 'line'
+                    ? GayaGrafik::area(static::$label, $deret, static::$warna)
+                    : GayaGrafik::batang(static::$label, $deret, GayaGrafik::sorotBulanIni(static::$warna, $tahun), [
+                        'hoverBackgroundColor' => static::$warna,
+                    ]),
+            ],
             'labels' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
         ];
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return GayaGrafik::opsi(static::$satuan);
     }
 
     /** Menjumlahkan/menghitung per bulan dari koleksi (portabel lintas MySQL/SQLite). */
@@ -64,7 +80,7 @@ abstract class BulananChart extends ChartWidget
     {
         $hasil = array_fill(1, 12, 0.0);
         foreach ($rows as $r) {
-            $bulan = (int) \Carbon\Carbon::parse($r->{$kolomTanggal})->format('n');
+            $bulan = (int) Carbon::parse($r->{$kolomTanggal})->format('n');
             $hasil[$bulan] += $kolomNilai ? (float) $r->{$kolomNilai} : 1;
         }
 

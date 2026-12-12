@@ -9,10 +9,16 @@ use Carbon\Carbon;
 class GrafikPemasukan extends BulananChart
 {
     protected static string $izin = 'tagihan.view';
+
     protected static string $judul = 'Pemasukan per bulan (Rp)';
+
     protected static string $label = 'Pemasukan';
+
     protected static string $warna = '#E5B51B';
+
     protected static string $jenis = 'bar';
+
+    protected static string $satuan = 'Rp';
 
     protected function deret(int $tahun): array
     {

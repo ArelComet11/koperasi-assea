@@ -9,10 +9,16 @@ use Carbon\Carbon;
 class GrafikTransaksi extends BulananChart
 {
     protected static string $izin = 'transaksi.view';
+
     protected static string $judul = 'Transaksi selesai per bulan';
+
     protected static string $label = 'Transaksi';
+
     protected static string $warna = '#0B6FA4';
+
     protected static string $jenis = 'line';
+
+    protected static string $satuan = 'transaksi';
 
     protected function deret(int $tahun): array
     {

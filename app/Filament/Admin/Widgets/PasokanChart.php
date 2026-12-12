@@ -2,9 +2,11 @@
 
 namespace App\Filament\Admin\Widgets;
 
+use App\Filament\Support\GayaGrafik;
 use App\Models\KuotaPasokanBulanan;
 use App\Services\PasokanService;
 use App\Support\Otorisasi;
+use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class PasokanChart extends ChartWidget
@@ -44,11 +46,16 @@ class PasokanChart extends ChartWidget
 
         return [
             'datasets' => [
-                ['label' => 'Diterima', 'data' => $diterima, 'backgroundColor' => '#078B4B'],
-                ['label' => 'Alokasi + tersalurkan', 'data' => $digunakan, 'backgroundColor' => '#E5B51B'],
-                ['type' => 'line', 'label' => 'Batas', 'data' => $batas, 'borderColor' => '#D71920', 'backgroundColor' => '#D71920', 'pointRadius' => 0],
+                GayaGrafik::batang('Diterima', $diterima, GayaGrafik::HIJAU),
+                GayaGrafik::batang('Alokasi + tersalurkan', $digunakan, GayaGrafik::KUNING),
+                GayaGrafik::garisBatas('Batas pasokan', $batas),
             ],
             'labels' => $labels,
         ];
+    }
+
+    protected function getOptions(): RawJs
+    {
+        return GayaGrafik::opsi(legenda: true);
     }
 }
