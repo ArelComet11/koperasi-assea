@@ -184,10 +184,10 @@ async function pasangDepot() {
         mesh(g, new THREE.ConeGeometry(r * 0.98, 0.52, 64), putih, [0, h + 0.38, 0]);
         silinder(g, [0, 0.18, 0], r * 1.025, r * 1.025, 0.22, baja, 64);
         silinder(g, [0, h * 0.68, 0], r * 1.006, r * 1.006, 0.42, hijau, 64);
-        const ukuranLogo = Math.min(r * 0.7, h * 0.21);
-        for (const arah of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
-            tempelLencana(g, r, h * 0.42, ukuranLogo, arah);
-        }
+        // Satu logo per tangki, di antara pita hijau dan atap, menghadap ke depan (+Z) dan tidak terkena tangga.
+        const atasPita = h * 0.68 + 0.21;
+        const ukuranLogo = Math.min(r * 0.7, (h - atasPita) * 0.8);
+        tempelLencana(g, r, (atasPita + h) / 2, ukuranLogo, 0);
         const tinggiPagar = h + 0.55;
         for (let j = 0; j < 32; j++) {
             const a = j / 32 * Math.PI * 2;
