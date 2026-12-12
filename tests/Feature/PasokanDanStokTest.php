@@ -7,6 +7,7 @@ use App\Exceptions\BisnisException;
 use App\Models\MutasiStok;
 use App\Models\PenerimaanBbm;
 use App\Services\PasokanService;
+use App\Services\PembayaranService;
 use App\Services\PenerimaanService;
 use App\Services\PengajuanService;
 use App\Services\PengaturanService;
@@ -89,6 +90,7 @@ class PasokanDanStokTest extends TestCase
         $admin = $this->admin();
         $this->actingAs($admin);
         app(PengajuanService::class)->setujui($pj, $admin);
+        app(PembayaranService::class)->catat($pj->fresh()->tagihan, $admin, 'tunai');
         app(PenyaluranService::class)->catat($pj, 900, $admin);
 
         $this->expectException(BisnisException::class);

@@ -64,8 +64,16 @@ class PenyaluranService
             $surat = SuratRekomendasi::withoutGlobalScopes()->findOrFail($p->surat_rekomendasi_id);
             $kuota = $this->kuota->baris($surat, $p->periode_kuota);
             $pas = $this->pasokan->baris($p->periode_kuota);
-            $this->stok->saldo();
+            $saldo = $this->stok->saldo();
             $tagihan = Tagihan::query()->withoutGlobalScopes()->lockForUpdate()->where('pengajuan_id', $p->id)->firstOrFail();
+
+            // Syarat penyaluran (activity diagram penyaluran BBM): pembayaran lunas dan stok fisik cukup.
+            if ($tagihan->status !== StatusTagihan::Lunas) {
+                throw new BisnisException('Penyaluran ditunda: tagihan ' . $tagihan->nomor_tagihan . ' belum lunas. Selesaikan pembayaran terlebih dahulu.');
+            }
+            if (Dec::gt($aktual, $saldo->stok_fisik)) {
+                throw new BisnisException('Penyaluran ditunda: stok BBM tidak mencukupi (tersedia ' . Format::liter($saldo->stok_fisik) . ').');
+            }
 
             $disetujui = Dec::n($alokasi->liter_disetujui);
             $sisa = Dec::sub($disetujui, $aktual);
@@ -106,7 +114,10 @@ class PenyaluranService
         });
     }
 
-    /** Keputusan 2: penyaluran < disetujui. Tagihan belum lunas disesuaikan otomatis; yang sudah lunas dicatat sebagai koreksi tertunda. */
+    /**
+     * Keputusan 2: penyaluran < disetujui. Karena penyaluran mensyaratkan tagihan lunas, selisihnya dicatat
+     * sebagai koreksi tertunda (dikembalikan manual oleh admin). Cabang belum dibayar dipertahankan untuk data lama.
+     */
     private function sesuaikanTagihan(PengajuanPembelian $p, Tagihan $tagihan, string $aktual, User $user): void
     {
         $baru = Dec::mul($aktual, $p->harga_per_liter);

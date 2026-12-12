@@ -206,7 +206,7 @@ class AlurPengajuanTest extends TestCase
         app(PembayaranService::class)->catat($p->tagihan, $admin, 'tunai');
     }
 
-    public function test_penyaluran_tidak_boleh_melebihi_disetujui_dan_sisa_menyesuaikan_tagihan(): void
+    public function test_penyaluran_tidak_boleh_melebihi_disetujui_dan_sisa_dicatat_sebagai_koreksi(): void
     {
         $this->isiStok(20000);
         [$a, $k, $s, $u] = $this->buatAnggota();
@@ -214,6 +214,7 @@ class AlurPengajuanTest extends TestCase
         $admin = $this->admin();
         $this->actingAs($admin);
         app(PengajuanService::class)->setujui($p, $admin);
+        app(PembayaranService::class)->catat($p->fresh()->tagihan, $admin, 'tunai');
 
         try {
             app(PenyaluranService::class)->catat($p, 501, $admin);
@@ -225,9 +226,62 @@ class AlurPengajuanTest extends TestCase
         app(PenyaluranService::class)->catat($p, 400, $admin);
         $r = app(StokService::class)->ringkasan();
         $this->assertSame('19600.00', $r['fisik']);
-        $this->assertSame('2720000.00', $p->fresh()->tagihan->total); // 400 x 6800, belum lunas -> disesuaikan
+        $tagihan = $p->fresh()->tagihan;
+        $this->assertSame('3400000.00', $tagihan->total); // sudah lunas -> total tetap
+        $this->assertDatabaseHas('penyesuaian_tagihan', ['tagihan_id' => $tagihan->id, 'total_baru' => '2720000.00', 'diterapkan' => false]);
         $this->assertSame('600.00', app(\App\Services\KuotaService::class)->sisa($s)); // hanya 400 terpakai
         $this->assertTrue(app(StokService::class)->verifikasi()['konsisten']);
+    }
+
+    public function test_penyaluran_ditunda_bila_tagihan_belum_lunas(): void
+    {
+        $this->isiStok(20000);
+        [$a, $k, $s, $u] = $this->buatAnggota();
+        $p = $this->ajukan($a, $k, $s, $u, 500);
+        $admin = $this->admin();
+        $this->actingAs($admin);
+        app(PengajuanService::class)->setujui($p, $admin);
+
+        try {
+            app(PenyaluranService::class)->catat($p, 500, $admin);
+            $this->fail('Penyaluran sebelum lunas harus ditolak');
+        } catch (BisnisException $e) {
+            $this->assertStringContainsString('belum lunas', $e->getMessage());
+        }
+
+        $this->assertDatabaseCount('penyaluran_bbm', 0);
+        $this->assertSame('20000.00', app(StokService::class)->ringkasan()['fisik']);
+
+        app(PembayaranService::class)->catat($p->fresh()->tagihan, $admin, 'tunai');
+        app(PenyaluranService::class)->catat($p, 500, $admin);
+        $this->assertDatabaseCount('penyaluran_bbm', 1);
+    }
+
+    public function test_penyaluran_ditunda_bila_stok_fisik_tidak_cukup(): void
+    {
+        $this->isiStok(1000);
+        [$a, $k, $s, $u] = $this->buatAnggota('ANG-001');
+        [$a2, $k2, $s2, $u2] = $this->buatAnggota('ANG-002');
+        $p1 = $this->ajukan($a, $k, $s, $u, 800);
+        $p2 = $this->ajukan($a2, $k2, $s2, $u2, 800);
+        $admin = $this->admin();
+        $this->actingAs($admin);
+
+        try {
+            app(PengajuanService::class)->setujui($p1, $admin);
+            app(PengajuanService::class)->setujui($p2, $admin);
+        } catch (BisnisException) {
+            $this->markTestSkipped('Persetujuan sudah menolak alokasi melebihi stok, sehingga kondisi stok kurang tidak dapat terjadi.');
+        }
+
+        foreach ([$p1, $p2] as $p) {
+            app(PembayaranService::class)->catat($p->fresh()->tagihan, $admin, 'tunai');
+        }
+        app(PenyaluranService::class)->catat($p1, 800, $admin);
+
+        $this->expectException(BisnisException::class);
+        $this->expectExceptionMessage('stok BBM tidak mencukupi');
+        app(PenyaluranService::class)->catat($p2, 800, $admin);
     }
 
     public function test_pembatalan_diblokir_setelah_lunas(): void

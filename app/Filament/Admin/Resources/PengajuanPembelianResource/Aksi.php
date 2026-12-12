@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\PengajuanPembelianResource;
 
+use App\Enums\StatusPembayaran;
 use App\Enums\StatusPengajuan;
 use App\Enums\StatusPenyaluran;
 use App\Filament\Concerns\Bisnis;
@@ -84,8 +85,10 @@ class Aksi
     {
         return Action::make('salurkan')->label('Catat penyaluran')->icon('heroicon-o-truck')->color('primary')
             ->visible(fn (PengajuanPembelian $r) => $r->status === StatusPengajuan::Disetujui && $r->status_penyaluran === StatusPenyaluran::Belum && self::bisa('penyaluran.manage'))
+            ->disabled(fn (PengajuanPembelian $r) => $r->status_pembayaran !== StatusPembayaran::Lunas)
+            ->tooltip(fn (PengajuanPembelian $r) => $r->status_pembayaran !== StatusPembayaran::Lunas ? 'Penyaluran menunggu tagihan lunas' : null)
             ->modalHeading('Catat penyaluran BBM aktual')
-            ->modalDescription('Jumlah aktual tidak boleh melebihi jumlah disetujui. Stok fisik berkurang sesuai jumlah aktual. Transaksi selesai bila pembayaran sudah lunas.')
+            ->modalDescription('Syarat: tagihan sudah lunas dan stok fisik mencukupi. Jumlah aktual tidak boleh melebihi jumlah disetujui. Stok fisik berkurang sesuai jumlah aktual.')
             ->schema([
                 TextInput::make('liter_aktual')->label('Liter aktual disalurkan')->numeric()->required()->minValue(0.01)->suffix('liter')
                     ->default(fn (PengajuanPembelian $r) => $r->alokasi?->liter_disetujui),
