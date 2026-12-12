@@ -10,6 +10,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Component;
 use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Components\Attributes\Unexposed;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Support\Htmlable;
@@ -71,10 +72,19 @@ class Login extends BaseLogin
     {
         return TextInput::make('username')
             ->label('Username')
+            ->prefixIcon(Heroicon::OutlinedUser)
             ->required()
             ->autocomplete('username')
             ->autofocus()
             ->extraInputAttributes(['tabindex' => 1]);
+    }
+
+    protected function getPasswordFormComponent(): Component
+    {
+        /** @var TextInput $kataSandi */
+        $kataSandi = parent::getPasswordFormComponent();
+
+        return $kataSandi->prefixIcon(Heroicon::OutlinedLockClosed);
     }
 
     protected function getCredentialsFromFormData(#[SensitiveParameter] array $data): array
