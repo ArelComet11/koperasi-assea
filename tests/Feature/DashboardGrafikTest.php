@@ -8,9 +8,11 @@ use App\Filament\Admin\Widgets\GrafikPenerimaan;
 use App\Filament\Admin\Widgets\GrafikPenyaluran;
 use App\Filament\Admin\Widgets\GrafikTransaksi;
 use App\Filament\Admin\Widgets\PasokanChart;
+use App\Filament\Admin\Widgets\PenerimaanTerbaru;
 use App\Filament\Admin\Widgets\SapaanAdmin;
 use App\Filament\Admin\Widgets\StatistikOperasional;
 use App\Filament\Admin\Widgets\StokStats;
+use App\Filament\Support\AvatarInisial;
 use App\Services\PasokanService;
 use DOMDocument;
 use DOMXPath;
@@ -118,6 +120,41 @@ class DashboardGrafikTest extends TestCase
         $this->assertSame('Selamat siang', SapaanAdmin::salam(11));
         $this->assertSame('Selamat sore', SapaanAdmin::salam(15));
         $this->assertSame('Selamat malam', SapaanAdmin::salam(18));
+    }
+
+    public function test_avatar_inisial_meloloskan_html_dari_nama_dan_keterangan(): void
+    {
+        $html = (string) AvatarInisial::sel('<b>Budi</b> Santoso', 'KM <i>Laut</i>');
+
+        $this->assertStringNotContainsString('<b>', $html);
+        $this->assertStringNotContainsString('<i>', $html);
+        $this->assertStringContainsString('&lt;b&gt;Budi&lt;/b&gt; Santoso', $html);
+        $this->assertSame('BS', AvatarInisial::inisial('Budi Santoso Putra'));
+        $this->assertSame('-', (string) AvatarInisial::sel(null));
+    }
+
+    public function test_tabel_penerimaan_kosong_menampilkan_ajakan_mencatat_bagi_yang_berizin(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(PenerimaanTerbaru::class)
+            ->assertSee('Belum ada penerimaan BBM')
+            ->assertSee('Catat penerimaan BBM')
+            ->assertSee('Lihat semua');
+
+        $this->actingAs($this->finance());
+
+        $this->assertFalse(PenerimaanTerbaru::canView());
+    }
+
+    public function test_tabel_penerimaan_berisi_data_tetap_menampilkan_tautan_lihat_semua(): void
+    {
+        $this->actingAs($this->admin());
+        $this->terima(16000, '2026-12-05');
+
+        Livewire::test(PenerimaanTerbaru::class)
+            ->assertDontSee('Belum ada penerimaan BBM')
+            ->assertSee('Lihat semua');
     }
 
     public function test_semua_grafik_dashboard_tetap_dapat_dirender(): void
