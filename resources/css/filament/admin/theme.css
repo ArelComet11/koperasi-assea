@@ -137,3 +137,14 @@
         @apply text-white;
     }
 }
+
+.login-merek__animasi {
+    @apply mt-8 hidden aspect-[4/3] w-auto max-w-full mask-x-from-75% mask-x-to-100% mask-b-from-80% lg:block;
+
+    /* Tinggi mengikuti sisa layar agar halaman tidak perlu digulir; disembunyikan bila layar terlalu pendek. */
+    height: min(18rem, calc(100dvh - 31rem));
+
+    @media (max-height: 640px) {
+        @apply lg:hidden;
+    }
+}

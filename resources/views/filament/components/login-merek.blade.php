@@ -23,6 +23,8 @@
                 <li>Catat tagihan, pembayaran, dan laporan</li>
             @endif
         </ul>
+
+        <div class="login-merek__animasi" data-animasi-kapal="{{ asset('animations/kapal-login.json') }}"></div>
     </div>
 
     <svg class="login-merek__ombak" viewBox="0 0 600 120" preserveAspectRatio="none">
@@ -30,3 +32,5 @@
         <path d="M0 80 C 120 50, 220 120, 330 80 S 520 50, 600 85 V120 H0 Z" fill="rgba(255,255,255,.10)" />
     </svg>
 </aside>
+
+@vite('resources/js/login-kapal.js')

@@ -36,6 +36,18 @@ class HalamanLoginTest extends TestCase
             ->assertDontSee('Panel pengelola');
     }
 
+    public function test_panel_merek_memuat_animasi_kapal_yang_valid(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('data-animasi-kapal="'.asset('animations/kapal-login.json').'"', false);
+
+        $animasi = json_decode(file_get_contents(public_path('animations/kapal-login.json')), true);
+
+        $this->assertIsArray($animasi);
+        $this->assertNotEmpty($animasi['layers']);
+    }
+
     public function test_panel_merek_tidak_muncul_di_halaman_setelah_login(): void
     {
         $this->actingAs($this->admin())->get('/admin')
