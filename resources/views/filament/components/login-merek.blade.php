@@ -3,11 +3,9 @@
 @endphp
 
 <aside class="login-merek" aria-hidden="true">
-    @unless ($panelAnggota)
-        {{-- Latar depot BBM 3D; hanya dipasang di laptop yang mendukung WebGL. --}}
-        @php($logoKoperasi = app(\App\Services\PengaturanService::class)->logoUrl())
-        <div class="login-merek__depot" data-depot-3d data-logo="{{ $logoKoperasi }}"></div>
-    @endunless
+    {{-- Latar depot BBM 3D (admin, finance, dan anggota); hanya dipasang di laptop yang mendukung WebGL. --}}
+    @php($logoKoperasi = app(\App\Services\PengaturanService::class)->logoUrl())
+    <div class="login-merek__depot" data-depot-3d data-logo="{{ $logoKoperasi }}"></div>
 
     <div class="login-merek__isi">
         <div class="login-merek__logo">
@@ -30,7 +28,7 @@
             @endif
         </ul>
 
-        <div @class(["login-merek__animasi", "login-merek__animasi--laut" => $panelAnggota]) data-animasi-kapal="{{ asset($panelAnggota ? 'animations/kapal-login.json' : 'animations/tangki-login.json') }}"></div>
+        <div class="login-merek__animasi" data-animasi-kapal="{{ asset('animations/tangki-login.json') }}"></div>
     </div>
 
     <svg class="login-merek__ombak" viewBox="0 0 600 120" preserveAspectRatio="none">
@@ -40,7 +38,4 @@
 </aside>
 
 @vite('resources/js/login-kapal.js')
-
-@unless ($panelAnggota)
-    @vite('resources/js/login-depot.js')
-@endunless
+@vite('resources/js/login-depot.js')

@@ -37,36 +37,21 @@ class HalamanLoginTest extends TestCase
             ->assertDontSee('Panel pengelola');
     }
 
-    public function test_login_admin_memuat_animasi_tangki_dan_login_anggota_memuat_animasi_kapal(): void
+    public function test_login_admin_dan_anggota_memakai_tampilan_depot_3d_yang_sama(): void
     {
-        $this->get('/admin/login')
-            ->assertOk()
-            ->assertSee(asset('animations/tangki-login.json'), false)
-            ->assertDontSee(asset('animations/kapal-login.json'), false);
-
-        $this->get('/anggota/login')
-            ->assertOk()
-            ->assertSee(asset('animations/kapal-login.json'), false)
-            ->assertDontSee(asset('animations/tangki-login.json'), false);
-
-        foreach (['tangki-login.json', 'kapal-login.json'] as $berkas) {
-            $animasi = json_decode(file_get_contents(public_path('animations/'.$berkas)), true);
-
-            $this->assertIsArray($animasi, $berkas);
-            $this->assertNotEmpty($animasi['layers'], $berkas);
+        foreach (['/admin/login', '/anggota/login'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('data-depot-3d', false)
+                ->assertSee('data-logo="'.e(AsetLogo::logo('logo-koperasi-256.png')).'"', false)
+                ->assertSee(asset('animations/tangki-login.json'), false)
+                ->assertDontSee('animations/kapal-login.json', false);
         }
-    }
 
-    public function test_depot_3d_hanya_dipasang_di_login_admin(): void
-    {
-        $this->get('/admin/login')
-            ->assertOk()
-            ->assertSee('data-depot-3d', false)
-            ->assertSee('data-logo="'.e(AsetLogo::logo('logo-koperasi-256.png')).'"', false);
+        $animasi = json_decode(file_get_contents(public_path('animations/tangki-login.json')), true);
 
-        $this->get('/anggota/login')
-            ->assertOk()
-            ->assertDontSee('data-depot-3d', false);
+        $this->assertIsArray($animasi);
+        $this->assertNotEmpty($animasi['layers']);
     }
 
     public function test_panel_merek_tidak_muncul_di_halaman_setelah_login(): void

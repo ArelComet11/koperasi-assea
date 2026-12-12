@@ -149,12 +149,7 @@
     }
 }
 
-/* Laut pada animasi kapal memudar ke tepi agar menyatu dengan latar hijau. */
-.login-merek__animasi--laut {
-    @apply mask-x-from-75% mask-x-to-100% mask-b-from-80%;
-}
-
-/* Login admin: depot BBM 3D sebagai latar panel merek, teks di atas dengan gradasi agar tetap terbaca. */
+/* Login admin, finance, dan anggota: depot BBM 3D sebagai latar panel merek, teks di atas dengan gradasi agar tetap terbaca. */
 .login-merek__depot {
     @apply pointer-events-none absolute inset-0 hidden lg:block;
 
