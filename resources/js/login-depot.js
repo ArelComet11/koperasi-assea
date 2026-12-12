@@ -184,7 +184,7 @@ async function pasangDepot() {
         mesh(g, new THREE.ConeGeometry(r * 0.98, 0.52, 64), putih, [0, h + 0.38, 0]);
         silinder(g, [0, 0.18, 0], r * 1.025, r * 1.025, 0.22, baja, 64);
         silinder(g, [0, h * 0.68, 0], r * 1.006, r * 1.006, 0.42, hijau, 64);
-        const ukuranLogo = Math.min(r * 1.15, h * 0.34);
+        const ukuranLogo = Math.min(r * 0.7, h * 0.21);
         for (const arah of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
             tempelLencana(g, r, h * 0.42, ukuranLogo, arah);
         }
