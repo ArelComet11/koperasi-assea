@@ -24,7 +24,7 @@
             @endif
         </ul>
 
-        <div class="login-merek__animasi" data-animasi-kapal="{{ asset('animations/kapal-login.json') }}"></div>
+        <div @class(["login-merek__animasi", "login-merek__animasi--laut" => $panelAnggota]) data-animasi-kapal="{{ asset($panelAnggota ? 'animations/kapal-login.json' : 'animations/tangki-login.json') }}"></div>
     </div>
 
     <svg class="login-merek__ombak" viewBox="0 0 600 120" preserveAspectRatio="none">
