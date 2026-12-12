@@ -8,6 +8,8 @@ use Carbon\Carbon;
 
 class GrafikTransaksi extends BulananChart
 {
+    protected static ?int $sort = 6;
+
     protected static string $izin = 'transaksi.view';
 
     protected static string $judul = 'Transaksi selesai per bulan';

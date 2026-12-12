@@ -8,6 +8,7 @@ use App\Filament\Admin\Widgets\GrafikPenerimaan;
 use App\Filament\Admin\Widgets\GrafikPenyaluran;
 use App\Filament\Admin\Widgets\GrafikTransaksi;
 use App\Filament\Admin\Widgets\PasokanChart;
+use App\Filament\Admin\Widgets\SapaanAdmin;
 use App\Filament\Admin\Widgets\StatistikOperasional;
 use App\Filament\Admin\Widgets\StokStats;
 use App\Services\PasokanService;
@@ -81,6 +82,42 @@ class DashboardGrafikTest extends TestCase
         Livewire::test(StokStats::class)
             ->assertSee('Belum ada data bulan ini')
             ->assertDontSee('Turun');
+    }
+
+    public function test_sapaan_admin_menampilkan_salam_info_dan_semua_tombol_pintas(): void
+    {
+        $this->actingAs($this->admin());
+        $this->terima(16000, '2026-12-05');
+
+        Livewire::test(SapaanAdmin::class)
+            ->assertSee('Selamat pagi, Admin')
+            ->assertSee('Selasa, 15 Desember 2026')
+            ->assertSee('Tidak ada pengajuan yang menunggu')
+            ->assertSee('Stok fisik')
+            ->assertSee('Pemakaian batas pasokan')
+            ->assertSee('Catat penerimaan BBM')
+            ->assertSee('Tinjau pengajuan')
+            ->assertSee('Catat pembayaran');
+    }
+
+    public function test_sapaan_hanya_menampilkan_tombol_dan_info_sesuai_izin_pengguna(): void
+    {
+        $this->actingAs($this->finance());
+
+        Livewire::test(SapaanAdmin::class)
+            ->assertSee('Catat pembayaran')
+            ->assertSee('Tinjau pengajuan')
+            ->assertDontSee('Catat penerimaan BBM')
+            ->assertDontSee('Stok fisik')
+            ->assertDontSee('Pemakaian batas pasokan');
+    }
+
+    public function test_salam_mengikuti_jam(): void
+    {
+        $this->assertSame('Selamat pagi', SapaanAdmin::salam(6));
+        $this->assertSame('Selamat siang', SapaanAdmin::salam(11));
+        $this->assertSame('Selamat sore', SapaanAdmin::salam(15));
+        $this->assertSame('Selamat malam', SapaanAdmin::salam(18));
     }
 
     public function test_semua_grafik_dashboard_tetap_dapat_dirender(): void

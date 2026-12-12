@@ -12,7 +12,7 @@ class AktivitasTerbaru extends TableWidget
 {
     protected static ?bool $isLazyLoaded = false;
 
-    protected static ?int $sort = 9;
+    protected static ?int $sort = 11;
 
     protected int|string|array $columnSpan = 'full';
 

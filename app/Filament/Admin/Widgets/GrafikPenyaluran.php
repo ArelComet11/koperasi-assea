@@ -7,10 +7,16 @@ use App\Models\PenyaluranBbm;
 
 class GrafikPenyaluran extends BulananChart
 {
+    protected static ?int $sort = 4;
+
     protected static string $izin = 'penerimaan.view';
+
     protected static string $judul = 'Penyaluran BBM per bulan (liter)';
+
     protected static string $label = 'Liter disalurkan';
+
     protected static string $warna = '#075B37';
+
     protected static string $jenis = 'bar';
 
     protected function deret(int $tahun): array

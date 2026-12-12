@@ -10,7 +10,11 @@ use Filament\Widgets\ChartWidget;
 
 class GrafikKuota extends ChartWidget
 {
+    protected static ?int $sort = 7;
+
     protected static ?bool $isLazyLoaded = false;
+
+    protected int|string|array $columnSpan = 'full';
 
     protected ?string $maxHeight = '380px';
 

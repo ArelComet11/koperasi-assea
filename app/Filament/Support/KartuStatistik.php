@@ -76,7 +76,7 @@ class KartuStatistik
     }
 
     /** Format persen gaya Indonesia: 12,5 atau 80 (tanpa ,0). */
-    private static function persen(float $nilai): string
+    public static function persen(float $nilai): string
     {
         return rtrim(rtrim(number_format($nilai, 1, ',', '.'), '0'), ',');
     }
