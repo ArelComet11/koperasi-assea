@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Login;
 use App\Filament\Support\AvatarLokal;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -38,6 +39,8 @@ class AdminPanelProvider extends PanelProvider
             ->spa()
             ->spaUrlExceptions(fn (): array => [url('/dokumen/*'), url('/cetak/*'), url('/laporan/*'), url('/template/*')])
             ->sidebarCollapsibleOnDesktop()
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('filament.components.loading-login'))
             ->colors([
                 'primary' => Color::hex('#078B4B'),

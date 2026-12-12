@@ -1,0 +1,49 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@source '../../../../app/Filament/Admin/**/*';
+@source '../../../../app/Filament/Support/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* Tema koperasi: latar kehijauan lembut, kartu lebih bulat, menu aktif bernuansa hijau. */
+
+.fi-body {
+    @apply bg-[#f6f8f7] dark:bg-gray-950;
+}
+
+.fi-section:not(.fi-section-not-contained),
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    @apply rounded-2xl shadow-[0_1px_2px_rgba(16,24,40,.04),0_4px_14px_rgba(16,24,40,.05)] dark:shadow-none;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-chart {
+    @apply rounded-b-2xl;
+}
+
+/* Ikon kartu statistik di dalam kotak hijau muda. */
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    @apply box-content rounded-lg bg-primary-50 p-1.5 text-primary-600 dark:bg-primary-400/10 dark:text-primary-400;
+}
+
+/* Menu sidebar aktif: latar hijau muda dengan garis di kiri. */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-primary-50 dark:bg-primary-400/10;
+
+    &::before {
+        @apply absolute inset-y-1.5 -start-2 w-1 rounded-e-full bg-primary-600 content-[''] dark:bg-primary-400;
+    }
+
+    & > .fi-sidebar-item-label {
+        @apply font-semibold;
+    }
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+    @apply hover:bg-primary-50/60 dark:hover:bg-white/5;
+}
+
+/* Angka di tabel memakai digit sama lebar supaya kolom rapi. */
+.fi-ta-text {
+    @apply tabular-nums;
+}
