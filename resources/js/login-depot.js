@@ -71,8 +71,8 @@ async function pasangDepot() {
     }
 
     /*
-     * Lencana bundar logo koperasi (putih bercincin hijau). Logo bawaan dipotong ke area lambangnya
-     * seperti komponen <x-logo>; logo unggahan pengaturan ditampilkan utuh.
+     * Lencana bundar logo koperasi (putih bercincin hijau). Logo (bawaan transparan atau unggahan
+     * pengaturan) ditampilkan utuh di tengah lencana.
      */
     const lencanaLogo = (() => {
         const kanvas = document.createElement('canvas');
@@ -91,15 +91,10 @@ async function pasangDepot() {
                 kuas.beginPath();
                 kuas.arc(256, 256, 232, 0, Math.PI * 2);
                 kuas.clip();
-                if (wadah.dataset.logoBawaan === '1') {
-                    const sisi = gambar.naturalWidth / 2.644;
-                    kuas.drawImage(gambar, sisi * 0.804, sisi * 0.244, sisi, sisi, 24, 24, 464, 464);
-                } else {
-                    const skala = Math.min(464 / gambar.naturalWidth, 464 / gambar.naturalHeight);
-                    const w = gambar.naturalWidth * skala;
-                    const h = gambar.naturalHeight * skala;
-                    kuas.drawImage(gambar, 256 - w / 2, 256 - h / 2, w, h);
-                }
+                const skala = Math.min(440 / gambar.naturalWidth, 440 / gambar.naturalHeight);
+                const w = gambar.naturalWidth * skala;
+                const h = gambar.naturalHeight * skala;
+                kuas.drawImage(gambar, 256 - w / 2, 256 - h / 2, w, h);
                 kuas.restore();
                 kuas.lineWidth = 14;
                 kuas.strokeStyle = '#08734c';

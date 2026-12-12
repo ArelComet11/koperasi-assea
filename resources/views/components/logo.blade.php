@@ -1,18 +1,22 @@
 @props(['size' => 48, 'circle' => false])
 @php
-    $kustom = app(\App\Services\PengaturanService::class)->get('koperasi.logo');
-    $src = $kustom ? app(\App\Services\PengaturanService::class)->logoUrl() : asset('images/logo-koperasi.png');
-    $radius = $circle ? '9999px' : '10px';
-    $bg = $circle ? '#FFFFFF' : '#F7F7F7';
-    $ring = $circle ? 'none' : '0 0 0 1px rgba(7,91,55,.18)';
+    $pengaturan = app(\App\Services\PengaturanService::class);
+    $kustom = $pengaturan->get('koperasi.logo');
+
+    // Logo bawaan sudah transparan dan persegi; pilih berkas terkecil yang tetap tajam di layar retina (2x).
+    $berkas = match (true) {
+        $size <= 32 => 'logo-koperasi-64.png',
+        $size <= 64 => 'logo-koperasi-128.png',
+        default => 'logo-koperasi-256.png',
+    };
+    $src = $kustom ? $pengaturan->logoUrl() : asset('images/logo/'.$berkas);
+
+    // Varian lingkaran (di atas latar berwarna) memakai lingkaran putih; varian biasa tanpa kotak latar.
+    $gaya = $circle
+        ? 'background:#FFFFFF;border-radius:9999px;padding:'.round($size * 0.06).'px'
+        : 'background:transparent';
 @endphp
-{{-- Logo resmi ditampilkan dari file ASLI. Hanya jendela tampilan (viewport) yang dipotong ke area lambang;
-     gambar tidak diubah, tidak diregangkan, dan rasio aslinya (661x377) dipertahankan. --}}
 <span {{ $attributes }} role="img" aria-label="Logo Koperasi Serba Usaha Assea Lorgan Mandiri"
-      style="display:inline-block;position:relative;overflow:hidden;flex:none;width:{{ $size }}px;height:{{ $size }}px;background:{{ $bg }};border-radius:{{ $radius }};box-shadow:{{ $ring }}">
-    @if($kustom)
-        <img src="{{ $src }}" alt="" style="width:100%;height:100%;object-fit:contain">
-    @else
-        <img src="{{ $src }}" alt="" style="position:absolute;max-width:none;height:auto;width:264.4%;left:-80.4%;top:-24.4%">
-    @endif
+      style="display:inline-block;flex:none;box-sizing:border-box;width:{{ $size }}px;height:{{ $size }}px;{{ $gaya }}">
+    <img src="{{ $src }}" alt="" width="{{ $size }}" height="{{ $size }}" style="display:block;width:100%;height:100%;object-fit:contain">
 </span>
