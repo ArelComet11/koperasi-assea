@@ -11,7 +11,7 @@
 
     <div class="login-merek__isi">
         <div class="login-merek__logo">
-            <x-logo :size="68" />
+            <x-logo :size="96" />
         </div>
 
         <p class="login-merek__label">{{ $panelAnggota ? 'Layanan anggota' : 'Panel pengelola' }}</p>

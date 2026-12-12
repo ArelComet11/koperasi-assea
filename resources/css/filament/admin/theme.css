@@ -98,7 +98,7 @@
 }
 
 .login-merek__logo {
-    @apply mb-6 hidden size-20 items-center justify-center rounded-2xl bg-white shadow-lg lg:flex;
+    @apply mb-6 hidden size-24 items-center justify-start drop-shadow-[0_6px_14px_rgba(0,0,0,.28)] lg:flex;
 }
 
 .login-merek__label {
