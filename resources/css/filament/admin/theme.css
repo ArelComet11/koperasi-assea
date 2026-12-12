@@ -69,11 +69,27 @@
     @apply bg-[#f6f8f7] lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-stretch dark:bg-gray-950;
 
     & .fi-simple-main-ctn {
-        @apply px-4 sm:px-6;
+        @apply relative isolate overflow-hidden px-4 sm:px-6;
+
+        /* Hiasan sisi formulir: pola titik halus yang memudar ke tengah, plus cahaya hijau dan emas di sudut. */
+        background-image:
+            radial-gradient(circle at 100% 0%, rgba(7, 139, 75, 0.22), transparent 45%),
+            radial-gradient(circle at 0% 100%, rgba(229, 181, 27, 0.22), transparent 42%);
+
+        &::before {
+            @apply pointer-events-none absolute inset-0 -z-10 content-[''];
+            background-image: radial-gradient(rgba(7, 91, 55, 0.24) 1.3px, transparent 1.4px);
+            background-size: 22px 22px;
+            mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 35%, #000 85%);
+        }
+
+        &::after {
+            @apply pointer-events-none absolute -end-28 -bottom-28 -z-10 size-80 rounded-full border-[36px] border-[#078B4B]/[.08] content-[''];
+        }
     }
 
     & .fi-simple-main {
-        @apply my-8 rounded-2xl px-6 py-10 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_30px_rgba(16,24,40,.08)] ring-gray-950/5 sm:px-10 lg:my-16 dark:shadow-none;
+        @apply relative my-8 rounded-2xl px-6 py-10 shadow-[0_1px_2px_rgba(16,24,40,.04),0_10px_30px_rgba(16,24,40,.08)] ring-gray-950/5 sm:px-10 lg:my-16 dark:shadow-none;
     }
 
     & .fi-simple-header .fi-logo {
