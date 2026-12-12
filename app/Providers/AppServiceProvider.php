@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\LoginResponse;
 use App\Models\JadwalPembelian;
 use App\Models\PengajuanPembelian;
 use App\Models\PenyesuaianTagihan;
@@ -11,6 +12,7 @@ use App\Services\AuditService;
 use App\Services\PengaturanService;
 use App\Support\LencanaCache;
 use Carbon\Carbon;
+use Filament\Auth\Http\Responses\Contracts\LoginResponse as KontrakLoginResponse;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Foundation\Console\ServeCommand;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(PengaturanService::class);
+        $this->app->bind(KontrakLoginResponse::class, LoginResponse::class);
     }
 
     public function boot(): void

@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Enums\StatusAktif;
+use App\Exceptions\BisnisException;
+use App\Filament\Pages\Login;
 use App\Models\Kapal;
 use App\Models\PengajuanPembelian;
 use App\Models\SuratRekomendasi;
-use App\Services\PengajuanService;
+use App\Services\AnggotaService;
 use App\Services\PembayaranService;
+use App\Services\PengajuanService;
+use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Concerns\MembuatData;
 use Tests\TestCase;
 
@@ -27,6 +33,35 @@ class AksesDanIsolasiTest extends TestCase
         foreach (['/', '/profil', '/layanan', '/berita', '/galeri', '/kontak', '/admin/login', '/anggota/login'] as $url) {
             $this->get($url)->assertOk();
         }
+    }
+
+    public function test_finance_login_setelah_halaman_khusus_admin_diarahkan_ke_dasbor_bukan_403(): void
+    {
+        $this->withoutVite();
+        $finance = $this->finance();
+
+        $this->get('/admin/anggota')->assertRedirect();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(Login::class)
+            ->fillForm(['username' => $finance->username, 'password' => 'password123'])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getPanel('admin')->getUrl());
+    }
+
+    public function test_login_tetap_kembali_ke_halaman_tujuan_yang_boleh_dibuka(): void
+    {
+        $this->withoutVite();
+        $finance = $this->finance();
+
+        $this->get('/admin/tagihan')->assertRedirect();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(Login::class)
+            ->fillForm(['username' => $finance->username, 'password' => 'password123'])
+            ->call('authenticate')
+            ->assertRedirect(url('/admin/tagihan'));
     }
 
     public function test_tidak_ada_registrasi_publik(): void
@@ -86,7 +121,7 @@ class AksesDanIsolasiTest extends TestCase
     public function test_anggota_nonaktif_tidak_dapat_masuk_panel(): void
     {
         [$a, , , $u] = $this->buatAnggota();
-        app(\App\Services\AnggotaService::class)->setStatus($a, \App\Enums\StatusAktif::Nonaktif, $this->admin());
+        app(AnggotaService::class)->setStatus($a, StatusAktif::Nonaktif, $this->admin());
 
         $this->actingAs($u->fresh())->get('/anggota')->assertForbidden();
     }
@@ -125,7 +160,7 @@ class AksesDanIsolasiTest extends TestCase
         $this->actingAs($u1)->get(route('cetak.pembayaran', $bayar->id))->assertNotFound();
         $this->actingAs($u1)->get(route('dokumen.surat', $s2->id))->assertNotFound();
         $this->actingAs($u2)->get(route('cetak.pembayaran', $bayar->id))->assertOk();
-        $this->actingAs($u1)->get('/anggota/pengajuan-saya/' . $p->id)->assertNotFound();
+        $this->actingAs($u1)->get('/anggota/pengajuan-saya/'.$p->id)->assertNotFound();
     }
 
     public function test_anggota_hanya_melihat_pengajuan_sendiri(): void
@@ -147,7 +182,7 @@ class AksesDanIsolasiTest extends TestCase
         [$a2, $k2, $s2, $u2] = $this->buatAnggota('ANG-002');
         $this->actingAs($u1);
 
-        $this->expectException(\App\Exceptions\BisnisException::class);
+        $this->expectException(BisnisException::class);
         app(PengajuanService::class)->ajukan($a1, ['kapal_id' => $k2->id, 'surat_rekomendasi_id' => $s2->id, 'liter_diminta' => 100, 'tanggal_rencana' => today()->toDateString()]);
     }
 
