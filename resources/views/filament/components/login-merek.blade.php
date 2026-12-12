@@ -5,7 +5,10 @@
 <aside class="login-merek" aria-hidden="true">
     @unless ($panelAnggota)
         {{-- Latar depot BBM 3D; hanya dipasang di laptop yang mendukung WebGL. --}}
-        <div class="login-merek__depot" data-depot-3d></div>
+        @php($logoKoperasi = app(\App\Services\PengaturanService::class)->logoUrl())
+        <div class="login-merek__depot" data-depot-3d
+             data-logo="{{ $logoKoperasi }}"
+             data-logo-bawaan="{{ $logoKoperasi === asset('images/logo-koperasi.png') ? '1' : '0' }}"></div>
     @endunless
 
     <div class="login-merek__isi">

@@ -62,6 +62,75 @@ async function pasangDepot() {
     const kaca = new THREE.MeshPhysicalMaterial({ color: 0x8ec8dc, metalness: 0.15, roughness: 0.12, transparent: true, opacity: 0.82 });
     const kuning = bahan(0xe7b83e, 0.25, 0.45);
 
+    function buatTekstur(kanvas) {
+        const tekstur = new THREE.CanvasTexture(kanvas);
+        tekstur.colorSpace = THREE.SRGBColorSpace;
+        tekstur.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+        return tekstur;
+    }
+
+    /*
+     * Lencana bundar logo koperasi (putih bercincin hijau). Logo bawaan dipotong ke area lambangnya
+     * seperti komponen <x-logo>; logo unggahan pengaturan ditampilkan utuh.
+     */
+    const lencanaLogo = (() => {
+        const kanvas = document.createElement('canvas');
+        kanvas.width = 512;
+        kanvas.height = 512;
+        const kuas = kanvas.getContext('2d');
+        kuas.fillStyle = '#ffffff';
+        kuas.beginPath();
+        kuas.arc(256, 256, 250, 0, Math.PI * 2);
+        kuas.fill();
+
+        const siap = new Promise((selesai) => {
+            const gambar = new Image();
+            gambar.onload = () => {
+                kuas.save();
+                kuas.beginPath();
+                kuas.arc(256, 256, 232, 0, Math.PI * 2);
+                kuas.clip();
+                if (wadah.dataset.logoBawaan === '1') {
+                    const sisi = gambar.naturalWidth / 2.644;
+                    kuas.drawImage(gambar, sisi * 0.804, sisi * 0.244, sisi, sisi, 24, 24, 464, 464);
+                } else {
+                    const skala = Math.min(464 / gambar.naturalWidth, 464 / gambar.naturalHeight);
+                    const w = gambar.naturalWidth * skala;
+                    const h = gambar.naturalHeight * skala;
+                    kuas.drawImage(gambar, 256 - w / 2, 256 - h / 2, w, h);
+                }
+                kuas.restore();
+                kuas.lineWidth = 14;
+                kuas.strokeStyle = '#08734c';
+                kuas.beginPath();
+                kuas.arc(256, 256, 243, 0, Math.PI * 2);
+                kuas.stroke();
+                selesai();
+            };
+            gambar.onerror = () => selesai();
+            gambar.src = wadah.dataset.logo;
+        });
+
+        return { kanvas, siap };
+    })();
+
+    const teksturLencana = buatTekstur(lencanaLogo.kanvas);
+    lencanaLogo.siap.then(() => {
+        teksturLencana.needsUpdate = true;
+    });
+    const bahanLencana = new THREE.MeshStandardMaterial({
+        map: teksturLencana, transparent: true, roughness: 0.4, metalness: 0.1,
+        polygonOffset: true, polygonOffsetFactor: -2,
+    });
+
+    /** Lencana logo melengkung mengikuti dinding tangki; $arah = sudut (radian) di sekeliling tangki, 0 = menghadap +Z. */
+    function tempelLencana(induk, r, y, ukuran, arah) {
+        const busur = ukuran / r;
+        const g = new THREE.CylinderGeometry(r * 1.012, r * 1.012, ukuran, 24, 1, true, arah - busur / 2, busur);
+        mesh(induk, g, bahanLencana, [0, y, 0], false);
+    }
+
     function mesh(induk, geometri, material, posisi, bayangan = true) {
         const m = new THREE.Mesh(geometri, material);
         m.position.set(...posisi);
@@ -115,6 +184,10 @@ async function pasangDepot() {
         mesh(g, new THREE.ConeGeometry(r * 0.98, 0.52, 64), putih, [0, h + 0.38, 0]);
         silinder(g, [0, 0.18, 0], r * 1.025, r * 1.025, 0.22, baja, 64);
         silinder(g, [0, h * 0.68, 0], r * 1.006, r * 1.006, 0.42, hijau, 64);
+        const ukuranLogo = Math.min(r * 1.15, h * 0.34);
+        for (const arah of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5]) {
+            tempelLencana(g, r, h * 0.42, ukuranLogo, arah);
+        }
         const tinggiPagar = h + 0.55;
         for (let j = 0; j < 32; j++) {
             const a = j / 32 * Math.PI * 2;
@@ -205,26 +278,33 @@ async function pasangDepot() {
     lapisPutih.rotation.z = Math.PI / 2;
     lapisPutih.scale.set(1, 0.72, 1);
 
+    /* Label truk: lencana logo koperasi di kiri, nama koperasi di kanan; dipasang di kedua sisi tangki. */
     const kanvasLabel = document.createElement('canvas');
-    kanvasLabel.width = 1200;
+    kanvasLabel.width = 1500;
     kanvasLabel.height = 300;
-    const kuas = kanvasLabel.getContext('2d');
-    kuas.textAlign = 'center';
-    kuas.fillStyle = '#08734c';
-    kuas.font = '900 94px Arial';
-    kuas.fillText('KSU ASSEA', 600, 120);
-    kuas.fillStyle = '#163c31';
-    kuas.font = '900 78px Arial';
-    kuas.fillText('LORGAN MANDIRI', 600, 220);
-    const teksturLabel = new THREE.CanvasTexture(kanvasLabel);
-    teksturLabel.colorSpace = THREE.SRGBColorSpace;
-    teksturLabel.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const label = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.8, 1.2),
-        new THREE.MeshBasicMaterial({ map: teksturLabel, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
-    );
-    label.position.set(-1.15, 2.68, 1.08);
-    badan.add(label);
+    const teksturLabel = buatTekstur(kanvasLabel);
+    function gambarLabel() {
+        const kuas = kanvasLabel.getContext('2d');
+        kuas.clearRect(0, 0, 1500, 300);
+        kuas.drawImage(lencanaLogo.kanvas, 10, 10, 280, 280);
+        kuas.textAlign = 'center';
+        kuas.fillStyle = '#08734c';
+        kuas.font = '900 104px Arial';
+        kuas.fillText('KSU ASSEA', 890, 128);
+        kuas.fillStyle = '#163c31';
+        kuas.font = '900 84px Arial';
+        kuas.fillText('LORGAN MANDIRI', 890, 232);
+        teksturLabel.needsUpdate = true;
+    }
+    gambarLabel();
+    lencanaLogo.siap.then(gambarLabel);
+    const bahanLabel = new THREE.MeshBasicMaterial({ map: teksturLabel, transparent: true, depthWrite: false });
+    for (const sisi of [1, -1]) {
+        const label = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 1.1), bahanLabel);
+        label.position.set(-1.15, 2.68, sisi * 1.08);
+        label.rotation.y = sisi === 1 ? 0 : Math.PI;
+        badan.add(label);
+    }
 
     balok(badan, [4.05, 1.95, 0], [2.55, 1.85, 2.05], hijau);
     balok(badan, [4.1, 2.93, 0], [2.65, 0.18, 2.12], putih);

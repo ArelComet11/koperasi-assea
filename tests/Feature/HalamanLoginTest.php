@@ -60,7 +60,9 @@ class HalamanLoginTest extends TestCase
     {
         $this->get('/admin/login')
             ->assertOk()
-            ->assertSee('data-depot-3d', false);
+            ->assertSee('data-depot-3d', false)
+            ->assertSee('data-logo="'.asset('images/logo-koperasi.png').'"', false)
+            ->assertSee('data-logo-bawaan="1"', false);
 
         $this->get('/anggota/login')
             ->assertOk()
