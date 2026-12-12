@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\AsetLogo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\MembuatData;
 use Tests\TestCase;
@@ -61,7 +62,7 @@ class HalamanLoginTest extends TestCase
         $this->get('/admin/login')
             ->assertOk()
             ->assertSee('data-depot-3d', false)
-            ->assertSee('data-logo="'.asset('images/logo/logo-koperasi-256.png').'"', false);
+            ->assertSee('data-logo="'.e(AsetLogo::logo('logo-koperasi-256.png')).'"', false);
 
         $this->get('/anggota/login')
             ->assertOk()

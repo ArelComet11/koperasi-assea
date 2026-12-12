@@ -9,7 +9,7 @@
         $size <= 64 => 'logo-koperasi-128.png',
         default => 'logo-koperasi-256.png',
     };
-    $src = $kustom ? $pengaturan->logoUrl() : asset('images/logo/'.$berkas);
+    $src = $kustom ? $pengaturan->logoUrl() : \App\Support\AsetLogo::logo($berkas);
 
     // Varian lingkaran (di atas latar berwarna) memakai lingkaran putih; varian biasa tanpa kotak latar.
     $gaya = $circle

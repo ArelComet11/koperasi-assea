@@ -84,7 +84,7 @@ class PengaturanService
 
         return $path && Storage::disk('public')->exists($path)
             ? Storage::disk('public')->url($path)
-            : asset('images/logo/logo-koperasi-256.png');
+            : \App\Support\AsetLogo::logo('logo-koperasi-256.png');
     }
 
     private function ringkas(string $kunci, mixed $v): ?string

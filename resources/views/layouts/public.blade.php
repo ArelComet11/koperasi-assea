@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', $pengaturan->get('koperasi.nama')) @hasSection('title') — {{ $pengaturan->get('koperasi.nama') }} @endif</title>
     <meta name="description" content="@yield('description', $pengaturan->get('koperasi.deskripsi'))">
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" href="{{ \App\Support\AsetLogo::favicon() }}" sizes="any">
     @include('components.ikon-situs')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

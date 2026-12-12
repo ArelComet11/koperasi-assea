@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Login;
 use App\Filament\Support\AvatarLokal;
+use App\Support\AsetLogo;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -33,7 +34,7 @@ class AnggotaPanelProvider extends PanelProvider
             ->brandName('KSU Assea Lorgan Mandiri')
             ->brandLogo(fn () => view('components.logo-brand'))
             ->brandLogoHeight('2.75rem')
-            ->favicon(asset('favicon.ico'))
+            ->favicon(AsetLogo::favicon())
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('components.ikon-situs'))
             ->defaultAvatarProvider(AvatarLokal::class)
             ->spa()

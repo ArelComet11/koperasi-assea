@@ -200,7 +200,7 @@
         <div class="assea-loading__panggung">
             <div class="assea-loading__animasi" data-loading-animasi></div>
             <div class="assea-loading__logo">
-                <img src="{{ asset('images/logo/logo-koperasi-256.png') }}" alt="" width="256" height="256">
+                <img src="{{ \App\Support\AsetLogo::logo('logo-koperasi-256.png') }}" alt="" width="256" height="256">
             </div>
         </div>
 

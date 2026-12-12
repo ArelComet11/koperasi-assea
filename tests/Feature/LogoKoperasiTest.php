@@ -47,6 +47,17 @@ class LogoKoperasiTest extends TestCase
         }
     }
 
+    public function test_alamat_logo_dan_favicon_memakai_penanda_versi_agar_cache_browser_diperbarui(): void
+    {
+        $versi = filemtime(public_path('favicon.ico'));
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee(asset('favicon.ico').'?v='.$versi, false)
+            ->assertSee(asset('images/logo/favicon-32.png').'?v=', false)
+            ->assertSee(asset('images/logo/logo-koperasi-256.png').'?v=', false);
+    }
+
     public function test_header_dasbor_memakai_logo_transparan_ukuran_sesuai(): void
     {
         $this->actingAs($this->admin())->get('/admin')
